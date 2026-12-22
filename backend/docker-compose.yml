@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-scopepilot}
+      MYSQL_USER: ${MYSQL_USER:-scopepilot}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-scopepilot}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_JPA_DDL_AUTO: validate
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-scopepilot}
+      MYSQL_USER: ${MYSQL_USER:-scopepilot}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-scopepilot}
+      SCOPEPILOT_CORS_ORIGINS: ${SCOPEPILOT_CORS_ORIGINS:-http://localhost:3000}
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:

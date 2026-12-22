@@ -1,0 +1,72 @@
+package com.scopepilot.backend.controllers;
+
+import com.scopepilot.backend.domain.dto.AgreementClarificationResponse;
+import com.scopepilot.backend.domain.dto.AgreementIngestionRequest;
+import com.scopepilot.backend.domain.dto.AgreementIngestionResponse;
+import com.scopepilot.backend.domain.dto.AgreementItemResolutionRequest;
+import com.scopepilot.backend.domain.dto.AgreementItemResponse;
+import com.scopepilot.backend.domain.dto.AgreementItemUpdateRequest;
+import com.scopepilot.backend.domain.dto.PaymentMilestoneResponse;
+import com.scopepilot.backend.domain.dto.PaymentMilestoneStatusRequest;
+import com.scopepilot.backend.services.PhaseTwoService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/projects/{projectId}")
+@RequiredArgsConstructor
+public class AgreementController {
+
+    private final PhaseTwoService phaseTwoService;
+
+    @PostMapping("/agreements/ingest")
+    public ResponseEntity<AgreementIngestionResponse> ingestAgreement(
+            @PathVariable Long projectId, @Valid @RequestBody AgreementIngestionRequest request) {
+        return ResponseEntity.accepted().body(phaseTwoService.ingestAgreement(projectId, request));
+    }
+
+    @GetMapping("/agreement-items")
+    public List<AgreementItemResponse> getAgreementItems(@PathVariable Long projectId) {
+        return phaseTwoService.getAgreementItems(projectId);
+    }
+
+    @PutMapping("/agreement-items/{itemId}")
+    public AgreementItemResponse updateAgreementItem(
+            @PathVariable Long projectId,
+            @PathVariable Long itemId,
+            @Valid @RequestBody AgreementItemUpdateRequest request) {
+        return phaseTwoService.updateAgreementItem(projectId, itemId, request);
+    }
+
+    @GetMapping("/agreement-items/clarifications")
+    public List<AgreementClarificationResponse> getClarifications(@PathVariable Long projectId) {
+        return phaseTwoService.getAgreementClarifications(projectId);
+    }
+
+    @PostMapping("/agreement-items/{itemId}/resolve")
+    public AgreementItemResponse resolveClarification(
+            @PathVariable Long projectId,
+            @PathVariable Long itemId,
+            @Valid @RequestBody AgreementItemResolutionRequest request) {
+        return phaseTwoService.resolveAgreementClarification(projectId, itemId, request);
+    }
+
+    @PatchMapping("/milestones/{milestoneId}/status")
+    public PaymentMilestoneResponse updateMilestoneStatus(
+            @PathVariable Long projectId,
+            @PathVariable Long milestoneId,
+            @Valid @RequestBody PaymentMilestoneStatusRequest request) {
+        return phaseTwoService.updateMilestoneStatus(projectId, milestoneId, request);
+    }
+}

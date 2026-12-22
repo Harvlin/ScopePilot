@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: scopepilot-backend
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:scopepilot}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_USER:scopepilot}
+    password: ${MYSQL_PASSWORD:scopepilot}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Env var SPRING_JPA_DDL_AUTO is not bound by relaxed binding, so resolve it explicitly.
+      ddl-auto: ${SPRING_JPA_DDL_AUTO:validate}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+scopepilot:
+  cors:
+    allowed-origins: ${SCOPEPILOT_CORS_ORIGINS:http://localhost:3000}
+  agent:
+    step-timeout-ms: ${SCOPEPILOT_AGENT_STEP_TIMEOUT_MS:5000}
+    work-hours-per-day: ${SCOPEPILOT_WORK_HOURS_PER_DAY:6}
+  email:
+    sandbox-mode: ${SCOPEPILOT_EMAIL_SANDBOX:true}
+    simulate-failures: ${SCOPEPILOT_EMAIL_SIMULATE_FAILURES:0}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
