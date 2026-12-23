@@ -88,4 +88,30 @@ class ImpactCalculatorTest {
         assertThat(result.totalHours()).isEqualByComparingTo("5.00");
         assertThat(result.totalCost()).isEqualByComparingTo("500000.00");
     }
+
+    @Test
+    void computesMultiItemSumOverdueDaysAndDeadlineShiftDeterministically() {
+        ProjectRepository projects = mock(ProjectRepository.class);
+        RateCardItemRepository catalog = mock(RateCardItemRepository.class);
+        AgreementItemRepository agreements = mock(AgreementItemRepository.class);
+        when(projects.findById(7L)).thenReturn(Optional.of(
+                Project.builder().id(7L).hourlyRate(new BigDecimal("100000.00")).build()));
+        when(catalog.findByProjectIdOrderByIdAsc(7L)).thenReturn(List.of());
+        when(agreements.findByProjectIdOrderByIdAsc(7L)).thenReturn(List.of(
+                AgreementItem.builder().type(AgreementItemType.DEADLINE).value("2027-01-15")
+                        .confirmationStatus(ConfirmationStatus.CONFIRMED).build()));
+
+        var calculator = new ImpactCalculator(projects, catalog, agreements, new BigDecimal("6"));
+        var result = calculator.estimate(7L, List.of(
+                "Minor UI revision",
+                "Simple admin dashboard module"));
+
+        // 2h + 12h = 14h -> Rp1,400,000 -> ceil(14/6) = +3 days (2027-01-18)
+        assertThat(result.totalHours()).isEqualByComparingTo("14.00");
+        assertThat(result.totalCost()).isEqualByComparingTo("1400000.00");
+        assertThat(result.deadlineShiftDays()).isEqualTo(3);
+        assertThat(result.shiftedDeadline()).isEqualTo(LocalDate.of(2027, 1, 18));
+        assertThat(calculator.overdueDays(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 22))).isEqualTo(2);
+        assertThat(calculator.overdueDays(LocalDate.of(2026, 12, 22), LocalDate.of(2026, 12, 22))).isEqualTo(0);
+    }
 }

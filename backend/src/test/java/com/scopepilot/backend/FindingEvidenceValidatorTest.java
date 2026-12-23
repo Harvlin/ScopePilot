@@ -77,4 +77,51 @@ class FindingEvidenceValidatorTest {
                 validator.validate(FindingType.OUT_OF_SCOPE, malformedDeliverables, new BigDecimal("0.8")))
                 .isInstanceOf(EvidenceValidationException.class);
     }
+
+    @Test
+    void rejectsInvalidEvidenceAcrossAllFiveConcreteFindingTypes() throws Exception {
+        // out_of_scope: empty related_deliverables / missing message_quote
+        var badOutOfScope = mapper.readTree("""
+                {"message_quote":"Add admin dashboard","related_deliverables":[]}
+                """);
+        assertThatThrownBy(() -> validator.validate(FindingType.OUT_OF_SCOPE, badOutOfScope, new BigDecimal("0.8")))
+                .isInstanceOf(EvidenceValidationException.class);
+
+        // revision_overage: missing message_quote
+        var badRevision = mapper.readTree("""
+                {"message_quote":" ","revision_limit":2,"revisions_used":3}
+                """);
+        assertThatThrownBy(() -> validator.validate(FindingType.REVISION_OVERAGE, badRevision, new BigDecimal("0.8")))
+                .isInstanceOf(EvidenceValidationException.class);
+
+        // late_payment: invalid date format
+        var badLatePayment = mapper.readTree("""
+                {"payment_milestone":{"status":"UNPAID","due_date":"20-12-2026"},"current_date":"2026-12-22"}
+                """);
+        assertThatThrownBy(() -> validator.validate(FindingType.LATE_PAYMENT, badLatePayment, new BigDecimal("0.9")))
+                .isInstanceOf(EvidenceValidationException.class);
+
+        // deadline_shift: zero estimated_day_shift or empty deadline_item
+        var zeroShift = mapper.readTree("""
+                {"deadline_item":"2027-01-15","request_source":"Client chat","estimated_day_shift":0}
+                """);
+        assertThatThrownBy(() -> validator.validate(FindingType.DEADLINE_SHIFT, zeroShift, new BigDecimal("0.85")))
+                .isInstanceOf(EvidenceValidationException.class);
+
+        // implicit_commitment: missing freelancer_message_quote
+        var badImplicit = mapper.readTree("""
+                {"freelancer_message_quote":"","client_request_quote":"Can you add a blog too?"}
+                """);
+        assertThatThrownBy(() -> validator.validate(FindingType.IMPLICIT_COMMITMENT, badImplicit, new BigDecimal("0.8")))
+                .isInstanceOf(EvidenceValidationException.class);
+
+        // low confidence must not be accepted as a concrete finding type
+        var validImplicit = mapper.readTree("""
+                {"freelancer_message_quote":"Sure, I can include that","client_request_quote":"Can you add a blog too?"}
+                """);
+        assertThat(validator.validate(FindingType.IMPLICIT_COMMITMENT, validImplicit, new BigDecimal("0.85")))
+                .isEqualTo(EvidenceType.IMPLICIT_COMMITMENT);
+        assertThatThrownBy(() -> validator.validate(FindingType.IMPLICIT_COMMITMENT, validImplicit, new BigDecimal("0.65")))
+                .isInstanceOf(EvidenceValidationException.class);
+    }
 }

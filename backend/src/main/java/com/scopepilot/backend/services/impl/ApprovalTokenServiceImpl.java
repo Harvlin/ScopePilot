@@ -9,6 +9,7 @@ import com.scopepilot.backend.exceptions.ResourceNotFoundException;
 import com.scopepilot.backend.repositories.ActionRepository;
 import com.scopepilot.backend.services.ApprovalTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,19 +23,32 @@ import java.util.UUID;
 @Service
 public class ApprovalTokenServiceImpl implements ApprovalTokenService {
 
-    private static final long TOKEN_TTL_MINUTES = 10L;
-
     private final ActionRepository actionRepository;
     private final Clock clock;
+    private final long tokenTtlMinutes;
 
     @Autowired
+    public ApprovalTokenServiceImpl(
+            ActionRepository actionRepository,
+            @Value("${scopepilot.approval.token-ttl-minutes:10}") long tokenTtlMinutes) {
+        this(actionRepository, Clock.systemDefaultZone(), tokenTtlMinutes);
+    }
+
     public ApprovalTokenServiceImpl(ActionRepository actionRepository) {
-        this(actionRepository, Clock.systemDefaultZone());
+        this(actionRepository, Clock.systemDefaultZone(), 10L);
     }
 
     public ApprovalTokenServiceImpl(ActionRepository actionRepository, Clock clock) {
+        this(actionRepository, clock, 10L);
+    }
+
+    public ApprovalTokenServiceImpl(ActionRepository actionRepository, Clock clock, long tokenTtlMinutes) {
+        if (tokenTtlMinutes <= 0) {
+            throw new IllegalArgumentException("scopepilot.approval.token-ttl-minutes must be positive");
+        }
         this.actionRepository = actionRepository;
         this.clock = clock;
+        this.tokenTtlMinutes = tokenTtlMinutes;
     }
 
     @Override
@@ -57,7 +71,7 @@ public class ApprovalTokenServiceImpl implements ApprovalTokenService {
 
         if (action.getTier() == ActionTier.T2) {
             action.setApprovalTokenId(UUID.randomUUID().toString());
-            action.setTokenExpiresAt(now.plusMinutes(TOKEN_TTL_MINUTES));
+            action.setTokenExpiresAt(now.plusMinutes(tokenTtlMinutes));
         } else {
             action.setApprovalTokenId(null);
             action.setTokenExpiresAt(null);

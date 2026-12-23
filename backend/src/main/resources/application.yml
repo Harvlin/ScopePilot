@@ -23,6 +23,8 @@ scopepilot:
   agent:
     step-timeout-ms: ${SCOPEPILOT_AGENT_STEP_TIMEOUT_MS:5000}
     work-hours-per-day: ${SCOPEPILOT_WORK_HOURS_PER_DAY:6}
+  approval:
+    token-ttl-minutes: ${SCOPEPILOT_T2_TOKEN_TTL_MINUTES:10}
   email:
     sandbox-mode: ${SCOPEPILOT_EMAIL_SANDBOX:true}
     simulate-failures: ${SCOPEPILOT_EMAIL_SIMULATE_FAILURES:0}
