@@ -8,7 +8,11 @@ import com.scopepilot.backend.domain.dto.AuditDisclaimer;
 import com.scopepilot.backend.domain.dto.FindingCreateRequest;
 import com.scopepilot.backend.domain.dto.FindingResponse;
 import com.scopepilot.backend.domain.dto.FindingSubmissionResponse;
+import com.scopepilot.backend.domain.dto.HiddenBillResponse;
+import com.scopepilot.backend.domain.entities.AgreementItem;
 import com.scopepilot.backend.domain.entities.Finding;
+import com.scopepilot.backend.domain.entities.Message;
+import com.scopepilot.backend.domain.entities.PaymentMilestone;
 import com.scopepilot.backend.domain.entities.Project;
 import com.scopepilot.backend.domain.enums.EvidenceType;
 import com.scopepilot.backend.domain.enums.FindingStatus;
@@ -16,11 +20,14 @@ import com.scopepilot.backend.domain.enums.FindingType;
 import com.scopepilot.backend.exceptions.EvidenceValidationException;
 import com.scopepilot.backend.exceptions.ResourceNotFoundException;
 import com.scopepilot.backend.mappers.FindingMapper;
+import com.scopepilot.backend.repositories.AgreementItemRepository;
 import com.scopepilot.backend.repositories.FindingRepository;
+import com.scopepilot.backend.repositories.MessageRepository;
+import com.scopepilot.backend.repositories.PaymentMilestoneRepository;
 import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.services.FindingService;
 import com.scopepilot.backend.validators.FindingEvidenceValidator;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,17 +37,55 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class FindingServiceImpl implements FindingService {
 
     private static final BigDecimal MIN_CONFIDENCE = new BigDecimal("0.700");
 
     private final ProjectRepository projectRepository;
     private final FindingRepository findingRepository;
+    private final AgreementItemRepository agreementItemRepository;
+    private final PaymentMilestoneRepository paymentMilestoneRepository;
+    private final MessageRepository messageRepository;
     private final FindingEvidenceValidator evidenceValidator;
     private final FindingMapper findingMapper;
     private final ObjectMapper objectMapper;
     private final ImpactCalculator impactCalculator;
+    private final HistoryInvestigationService historyInvestigationService;
+
+    @Autowired
+    public FindingServiceImpl(
+            ProjectRepository projectRepository,
+            FindingRepository findingRepository,
+            AgreementItemRepository agreementItemRepository,
+            PaymentMilestoneRepository paymentMilestoneRepository,
+            MessageRepository messageRepository,
+            FindingEvidenceValidator evidenceValidator,
+            FindingMapper findingMapper,
+            ObjectMapper objectMapper,
+            ImpactCalculator impactCalculator,
+            HistoryInvestigationService historyInvestigationService) {
+        this.projectRepository = projectRepository;
+        this.findingRepository = findingRepository;
+        this.agreementItemRepository = agreementItemRepository;
+        this.paymentMilestoneRepository = paymentMilestoneRepository;
+        this.messageRepository = messageRepository;
+        this.evidenceValidator = evidenceValidator;
+        this.findingMapper = findingMapper;
+        this.objectMapper = objectMapper;
+        this.impactCalculator = impactCalculator;
+        this.historyInvestigationService = historyInvestigationService;
+    }
+
+    public FindingServiceImpl(
+            ProjectRepository projectRepository,
+            FindingRepository findingRepository,
+            FindingEvidenceValidator evidenceValidator,
+            FindingMapper findingMapper,
+            ObjectMapper objectMapper,
+            ImpactCalculator impactCalculator) {
+        this(projectRepository, findingRepository, null, null, null,
+                evidenceValidator, findingMapper, objectMapper, impactCalculator, null);
+    }
 
     @Override
     @Transactional
@@ -120,9 +165,27 @@ public class FindingServiceImpl implements FindingService {
             }
         }
         var evidenceType = evidenceValidator.validate(storedType, payload, request.confidence());
+        if (!requiresUserInput && agreementItemRepository != null) {
+            List<AgreementItem> agreementItems = agreementItemRepository.findByProjectIdOrderByIdAsc(projectId);
+            List<PaymentMilestone> milestones = paymentMilestoneRepository != null
+                    ? paymentMilestoneRepository.findByProjectIdOrderByIdAsc(projectId)
+                    : List.of();
+            List<Message> messages = messageRepository != null
+                    ? messageRepository.findByProjectIdOrderBySentAtAsc(projectId)
+                    : List.of();
+            evidenceValidator.validateAgainstProjectLedger(
+                    storedType, payload, agreementItems, milestones, messages);
+        }
         String evidenceJson;
+        String evidenceMessageIdsJson = null;
+        Long firstCrossingMessageId = payload.hasNonNull("first_crossing_message_id")
+                ? payload.path("first_crossing_message_id").asLong()
+                : null;
         try {
             evidenceJson = objectMapper.writeValueAsString(payload);
+            if (payload.has("evidence_message_ids") && payload.get("evidence_message_ids").isArray()) {
+                evidenceMessageIdsJson = objectMapper.writeValueAsString(payload.get("evidence_message_ids"));
+            }
         } catch (JacksonException exception) {
             throw new EvidenceValidationException("Evidence payload could not be serialized");
         }
@@ -136,6 +199,8 @@ public class FindingServiceImpl implements FindingService {
                 .estimatedHours(requiresUserInput ? null : calculation.totalHours())
                 .estimatedCost(requiresUserInput ? null : calculation.totalCost())
                 .deadlineShiftDays(requiresUserInput ? 0 : calculation.deadlineShiftDays())
+                .firstCrossingMessageId(firstCrossingMessageId)
+                .evidenceMessageIds(evidenceMessageIdsJson)
                 .status(FindingStatus.OPEN)
                 .build());
         String question = requiresUserInput ? payload.path("question").asText() : null;
@@ -169,6 +234,12 @@ public class FindingServiceImpl implements FindingService {
         List<Finding> findings = findingRepository.findByProjectIdOrderByIdAsc(projectId);
         findings.forEach(this::validateStoredFinding);
         return findingMapper.toResponses(findings);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public HiddenBillResponse getHiddenBill(Long projectId) {
+        return historyInvestigationService.computeHiddenBill(projectId);
     }
 
     private void validateStoredFinding(Finding finding) {

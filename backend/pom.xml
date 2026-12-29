@@ -30,7 +30,7 @@
 		<java.version>21</java.version>
 		<mapstruct.version>1.6.3</mapstruct.version>
 		<springdoc.version>3.3.0</springdoc.version>
-		<surefire.excludedGroups>integration</surefire.excludedGroups>
+		<surefire.excludedGroups>integration,eval</surefire.excludedGroups>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -76,6 +76,11 @@
 			<groupId>com.github.librepdf</groupId>
 			<artifactId>openpdf</artifactId>
 			<version>2.0.3</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>2.0.24</version>
 		</dependency>
 		<dependency>
 			<groupId>com.mysql</groupId>
@@ -175,7 +180,13 @@
 		<profile>
 			<id>integration</id>
 			<properties>
-				<surefire.excludedGroups/>
+				<surefire.excludedGroups>eval</surefire.excludedGroups>
+			</properties>
+		</profile>
+		<profile>
+			<id>eval</id>
+			<properties>
+				<surefire.excludedGroups>integration</surefire.excludedGroups>
 			</properties>
 		</profile>
 	</profiles>

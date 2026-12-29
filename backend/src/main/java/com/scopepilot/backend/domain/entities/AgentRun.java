@@ -65,8 +65,36 @@ public class AgentRun {
     @Column(name = "total_step_count", nullable = false)
     private Integer totalStepCount;
 
+    @Column(name = "max_budget", nullable = false)
+    private Integer maxBudget;
+
+    @Column(name = "used_budget", nullable = false)
+    private Integer usedBudget;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "phase")
+    private TracePhase phase;
+
+    @Column(name = "partial_result", nullable = false)
+    private boolean partialResult;
+
+    @Column(name = "partial_reason", columnDefinition = "TEXT")
+    private String partialReason;
+
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
+
+    @Column(name = "prompt_tokens")
+    private Integer promptTokens;
+
+    @Column(name = "output_tokens")
+    private Integer outputTokens;
+
+    @Column(name = "total_tokens")
+    private Integer totalTokens;
+
+    @Column(name = "total_duration_ms")
+    private Long totalDurationMs;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

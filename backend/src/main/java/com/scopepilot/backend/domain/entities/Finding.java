@@ -72,6 +72,17 @@ public class Finding {
     private ResolvedStrategy resolvedStrategy;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "commitment_response_option")
+    private ResolvedStrategy commitmentResponseOption;
+
+    @Column(name = "first_crossing_message_id")
+    private Long firstCrossingMessageId;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "evidence_message_ids", columnDefinition = "JSON")
+    private String evidenceMessageIds;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private FindingStatus status;
 }

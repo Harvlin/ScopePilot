@@ -35,7 +35,7 @@ import static org.mockito.Mockito.verify;
 class PhaseThreeApprovalGateTest {
 
     @Test
-    void registryDefinesAllThirteenPrdTools() {
+    void registryDefinesAllFourteenDec29PrdTools() {
         var toolSet = new PhaseThreeToolSet(
                 mock(ProjectRepository.class),
                 mock(AgreementItemRepository.class),
@@ -52,7 +52,9 @@ class PhaseThreeApprovalGateTest {
 
         var definitions = toolSet.tools();
 
-        assertThat(definitions).hasSize(13);
+        assertThat(definitions).hasSize(14);
+        assertThat(definitions.stream().map(tool -> tool.name()))
+                .contains("triage_candidates", "match_clauses", "estimate_impact");
         assertThat(definitions.stream().filter(tool -> tool.tier() == ActionTier.T2)
                 .map(tool -> tool.name()))
                 .containsExactlyInAnyOrder("send_email", "finalize_change_order");

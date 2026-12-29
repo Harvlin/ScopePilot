@@ -1,0 +1,2442 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "ScopePilot API",
+    "description" : "Estimate only, not legal advice.",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "paths" : {
+    "/api/v1/projects/{projectId}/effort-catalog/{itemId}" : {
+      "put" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "updateEffortCatalogItem",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "itemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EffortCatalogItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EffortCatalogItemResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "deleteEffortCatalogItem",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "itemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/agreement-items/{itemId}" : {
+      "put" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "updateAgreementItem",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "itemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgreementItemUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreementItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/actions/{actionId}" : {
+      "get" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "getAction",
+        "parameters" : [ {
+          "name" : "actionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "updateDraft",
+        "parameters" : [ {
+          "name" : "actionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ActionDraftUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/step" : {
+      "post" : {
+        "tags" : [ "agent-run-controller" ],
+        "operationId" : "pollSteps",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "afterSequence",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : -1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunStepPollResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/resume" : {
+      "post" : {
+        "tags" : [ "agent-run-controller" ],
+        "operationId" : "resumeRun",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgentRunResumeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects" : {
+      "get" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "listProjects",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProjectResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "createProject",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProjectCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/runs" : {
+      "post" : {
+        "tags" : [ "agent-run-controller" ],
+        "operationId" : "startRun",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgentRunStartRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/findings" : {
+      "get" : {
+        "tags" : [ "finding-controller" ],
+        "operationId" : "getFindings",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FindingResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "finding-controller" ],
+        "operationId" : "createFinding",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FindingCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FindingSubmissionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/findings/{findingId}/strategy" : {
+      "post" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "selectStrategy",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "findingId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StrategySelectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/findings/{findingId}/actions" : {
+      "post" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "createAction",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "findingId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ActionCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/effort-catalog" : {
+      "get" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "getEffortCatalog",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EffortCatalogItemResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "createEffortCatalogItem",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EffortCatalogItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EffortCatalogItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/chat/import" : {
+      "post" : {
+        "tags" : [ "chat-import-controller" ],
+        "operationId" : "importChat",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatImportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/agreements/ingest" : {
+      "post" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "ingestAgreement",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgreementIngestionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreementIngestionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/agreements/ingest-pdf" : {
+      "post" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "ingestAgreementPdf",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreementIngestionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/agreement-items" : {
+      "get" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "getAgreementItems",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgreementItemResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "createAgreementItem",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgreementItemCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreementItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/agreement-items/{itemId}/resolve" : {
+      "post" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "resolveClarification",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "itemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgreementItemResolutionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreementItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/findings/{findingId}/resolve" : {
+      "post" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "resolveFinding",
+        "parameters" : [ {
+          "name" : "findingId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StrategySelectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/seed" : {
+      "post" : {
+        "tags" : [ "demo-controller" ],
+        "operationId" : "seed",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DemoSeedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/reset" : {
+      "post" : {
+        "tags" : [ "demo-controller" ],
+        "operationId" : "reset",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DemoResetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/actions/{actionId}/reject" : {
+      "post" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "rejectAction",
+        "parameters" : [ {
+          "name" : "actionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/actions/{actionId}/execute" : {
+      "post" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "executeAction",
+        "parameters" : [ {
+          "name" : "actionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ActionExecuteRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActionExecutionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/actions/{actionId}/approve" : {
+      "post" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "approveAction",
+        "parameters" : [ {
+          "name" : "actionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActionApprovalResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/milestones/{milestoneId}/status" : {
+      "patch" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "updateMilestoneStatus",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "milestoneId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentMilestoneStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentMilestoneResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/stream" : {
+      "get" : {
+        "tags" : [ "agent-run-controller" ],
+        "operationId" : "stream",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "afterSequence",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "Last-Event-ID",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SseEmitter"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/export" : {
+      "get" : {
+        "tags" : [ "agent-run-controller" ],
+        "operationId" : "exportRun",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentRunExportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/reminders" : {
+      "get" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "getReminders",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReminderResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/milestones" : {
+      "get" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "getMilestones",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PaymentMilestoneResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/messages" : {
+      "get" : {
+        "tags" : [ "chat-import-controller" ],
+        "operationId" : "getMessages",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MessageResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/hidden-bill" : {
+      "get" : {
+        "tags" : [ "finding-controller" ],
+        "operationId" : "getHiddenBill",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HiddenBillResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/agreement-items/clarifications" : {
+      "get" : {
+        "tags" : [ "agreement-controller" ],
+        "operationId" : "getClarifications",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgreementClarificationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/actions" : {
+      "get" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "getProjectActions",
+        "parameters" : [ {
+          "name" : "projectId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}" : {
+      "get" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "getProject",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "project-controller" ],
+        "operationId" : "deleteProject",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/actions/{actionId}/change-order.pdf" : {
+      "get" : {
+        "tags" : [ "action-controller" ],
+        "operationId" : "downloadChangeOrderPdf",
+        "parameters" : [ {
+          "name" : "actionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "EffortCatalogItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "standardHours" : {
+            "type" : "number",
+            "minimum" : 0.0
+          }
+        },
+        "required" : [ "category", "description", "standardHours" ]
+      },
+      "EffortCatalogItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "workType" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "standardHours" : {
+            "type" : "number"
+          }
+        }
+      },
+      "AgreementItemUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DELIVERABLE", "REVISION_LIMIT", "PRICE", "MILESTONE", "DEADLINE", "PAYMENT" ]
+          },
+          "value" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "sourceQuote" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0
+          },
+          "confirmationStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "AMBIGUOUS" ]
+          },
+          "revisionsUsed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "confirmationStatus", "page", "sourceQuote", "type", "value" ]
+      },
+      "AgreementItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DELIVERABLE", "REVISION_LIMIT", "PRICE", "MILESTONE", "DEADLINE", "PAYMENT" ]
+          },
+          "value" : {
+            "type" : "string"
+          },
+          "sourceQuote" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "confirmationStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "AMBIGUOUS" ]
+          },
+          "revisionsUsed" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ActionDraftUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "draftContent" : {
+            "type" : "string",
+            "maxLength" : 10000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "draftContent" ]
+      },
+      "ActionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "findingId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DRAFT_CHANGE_ORDER", "DRAFT_MESSAGE", "SCHEDULE_REMINDER", "SEND_EMAIL", "FINALIZE_CHANGE_ORDER", "UPDATE_LEDGER" ]
+          },
+          "draftContent" : {
+            "type" : "string"
+          },
+          "tier" : {
+            "type" : "string",
+            "enum" : [ "T0", "T1", "T2" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "APPROVED", "EXECUTED", "REJECTED", "FAILED" ]
+          },
+          "payloadHash" : {
+            "type" : "string"
+          },
+          "tokenExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "waMeUrl" : {
+            "type" : "string"
+          },
+          "errorMessage" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AgentRunResponse" : {
+        "type" : "object",
+        "properties" : {
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "goal" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "RUNNING", "WAITING_FOR_USER", "COMPLETED", "FAILED" ]
+          },
+          "currentPhase" : {
+            "type" : "string",
+            "enum" : [ "INVESTIGATION", "ACTION", "TRIAGE", "VERIFICATION", "IMPACT_AND_ACTION" ]
+          },
+          "phase" : {
+            "type" : "string",
+            "enum" : [ "INVESTIGATION", "ACTION", "TRIAGE", "VERIFICATION", "IMPACT_AND_ACTION" ]
+          },
+          "investigationStepCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "actionStepCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalStepCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxBudget" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "usedBudget" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "remainingBudget" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partialResult" : {
+            "type" : "boolean"
+          },
+          "partialReason" : {
+            "type" : "string"
+          },
+          "promptTokens" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "outputTokens" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalTokens" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalDurationMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "errorMessage" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RunStepPollResponse" : {
+        "type" : "object",
+        "properties" : {
+          "run" : {
+            "$ref" : "#/components/schemas/AgentRunResponse"
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TraceStepResponse"
+            }
+          }
+        }
+      },
+      "TraceStepResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phase" : {
+            "type" : "string",
+            "enum" : [ "INVESTIGATION", "ACTION", "TRIAGE", "VERIFICATION", "IMPACT_AND_ACTION" ]
+          },
+          "sequenceNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tool" : {
+            "type" : "string"
+          },
+          "args" : {
+            "type" : "string"
+          },
+          "resultSummary" : {
+            "type" : "string"
+          },
+          "reasoning" : {
+            "type" : "string"
+          },
+          "durationMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "remainingBudget" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "AgentRunResumeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "answer" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "resolvedStrategy" : {
+            "type" : "string",
+            "enum" : [ "ABSORB_AND_LOG", "LIGHTLY_NEGOTIATE", "POLITELY_RESET" ]
+          },
+          "tone" : {
+            "type" : "string",
+            "enum" : [ "FIRM", "NEUTRAL", "WARM" ]
+          },
+          "impactItems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 500,
+              "minLength" : 0
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          },
+          "workType" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "estimatedHours" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "supplementalText" : {
+            "type" : "string",
+            "maxLength" : 200000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "answer" ]
+      },
+      "ProjectCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "clientName" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "hourlyRate" : {
+            "type" : "number",
+            "minimum" : 0.0
+          }
+        },
+        "required" : [ "clientName", "hourlyRate", "name" ]
+      },
+      "ProjectResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "hourlyRate" : {
+            "type" : "number"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "COMPLETED", "ARCHIVED" ]
+          },
+          "demo" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AgentRunStartRequest" : {
+        "type" : "object",
+        "properties" : {
+          "goal" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "documentText" : {
+            "type" : "string",
+            "maxLength" : 2000000,
+            "minLength" : 0
+          },
+          "chatKeyword" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "impactItems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 500,
+              "minLength" : 0
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "goal" ]
+      },
+      "FindingCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "OUT_OF_SCOPE", "REVISION_OVERAGE", "LATE_PAYMENT", "DEADLINE_SHIFT", "IMPLICIT_COMMITMENT", "AMBIGUOUS" ]
+          },
+          "confidence" : {
+            "type" : "number",
+            "maximum" : 1.0,
+            "minimum" : 0.0
+          },
+          "evidencePayload" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          }
+        },
+        "required" : [ "confidence", "evidencePayload", "type" ]
+      },
+      "JsonNode" : { },
+      "FindingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "OUT_OF_SCOPE", "REVISION_OVERAGE", "LATE_PAYMENT", "DEADLINE_SHIFT", "IMPLICIT_COMMITMENT", "AMBIGUOUS" ]
+          },
+          "evidenceType" : {
+            "type" : "string",
+            "enum" : [ "OUT_OF_SCOPE", "REVISION_OVERAGE", "LATE_PAYMENT", "DEADLINE_SHIFT", "IMPLICIT_COMMITMENT" ]
+          },
+          "evidencePayload" : {
+            "type" : "string"
+          },
+          "confidence" : {
+            "type" : "number"
+          },
+          "estimatedHours" : {
+            "type" : "number"
+          },
+          "estimatedCost" : {
+            "type" : "number"
+          },
+          "deadlineShiftDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "resolvedStrategy" : {
+            "type" : "string",
+            "enum" : [ "ABSORB_AND_LOG", "LIGHTLY_NEGOTIATE", "POLITELY_RESET" ]
+          },
+          "commitmentResponseOption" : {
+            "type" : "string",
+            "enum" : [ "ABSORB_AND_LOG", "LIGHTLY_NEGOTIATE", "POLITELY_RESET" ]
+          },
+          "firstCrossingMessageId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "evidenceMessageIds" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "RESOLVED", "DISMISSED" ]
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FindingSubmissionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "finding" : {
+            "$ref" : "#/components/schemas/FindingResponse"
+          },
+          "requiresUserInput" : {
+            "type" : "boolean"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StrategySelectionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "strategy" : {
+            "type" : "string",
+            "enum" : [ "ABSORB_AND_LOG", "LIGHTLY_NEGOTIATE", "POLITELY_RESET" ]
+          },
+          "tone" : {
+            "type" : "string",
+            "enum" : [ "FIRM", "NEUTRAL", "WARM" ]
+          }
+        },
+        "required" : [ "strategy" ]
+      },
+      "ActionCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DRAFT_CHANGE_ORDER", "DRAFT_MESSAGE", "SCHEDULE_REMINDER", "SEND_EMAIL", "FINALIZE_CHANGE_ORDER", "UPDATE_LEDGER" ]
+          },
+          "tone" : {
+            "type" : "string",
+            "enum" : [ "FIRM", "NEUTRAL", "WARM" ]
+          },
+          "strategy" : {
+            "type" : "string",
+            "enum" : [ "ABSORB_AND_LOG", "LIGHTLY_NEGOTIATE", "POLITELY_RESET" ]
+          },
+          "customDraftContent" : {
+            "type" : "string",
+            "maxLength" : 10000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "type" ]
+      },
+      "ChatImportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "format" : {
+            "type" : "string",
+            "enum" : [ "ANDROID", "IOS", "RAW_TEXT" ]
+          },
+          "freelancerName" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 2000000,
+            "minLength" : 0
+          },
+          "sourceId" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "dateOrder" : {
+            "type" : "string",
+            "enum" : [ "DMY", "MDY", "YMD" ]
+          }
+        },
+        "required" : [ "format", "freelancerName", "text" ]
+      },
+      "ChatImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "parsedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "insertedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "duplicateCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skippedLineCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "insertedMessages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageResponse"
+            }
+          }
+        }
+      },
+      "MessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sender" : {
+            "type" : "string",
+            "enum" : [ "FREELANCER", "CLIENT" ]
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "sourceId" : {
+            "type" : "string"
+          },
+          "dedupHash" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AgreementIngestionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sourceName" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "documentText" : {
+            "type" : "string",
+            "maxLength" : 2000000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "documentText", "sourceName" ]
+      },
+      "AgreementIngestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sourceName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "textLength" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "extractedItems" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgreementItemResponse"
+            }
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AgreementItemCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DELIVERABLE", "REVISION_LIMIT", "PRICE", "MILESTONE", "DEADLINE", "PAYMENT" ]
+          },
+          "value" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "sourceQuote" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0
+          },
+          "confirmationStatus" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "AMBIGUOUS" ]
+          },
+          "revisionsUsed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "page", "sourceQuote", "type", "value" ]
+      },
+      "AgreementItemResolutionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "answer" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "answer" ]
+      },
+      "DemoSeedResponse" : {
+        "type" : "object",
+        "properties" : {
+          "created" : {
+            "type" : "boolean"
+          },
+          "project" : {
+            "$ref" : "#/components/schemas/ProjectResponse"
+          },
+          "rateCard" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RateCardItemResponse"
+            }
+          },
+          "agreementItems" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgreementItemResponse"
+            }
+          },
+          "paymentMilestones" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentMilestoneResponse"
+            }
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PaymentMilestoneResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "milestoneName" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "UNPAID", "PAID" ]
+          },
+          "paidDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "RateCardItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "standardHours" : {
+            "type" : "number"
+          }
+        }
+      },
+      "DemoResetResponse" : {
+        "type" : "object",
+        "properties" : {
+          "projects" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DemoSeedResponse"
+            }
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ActionExecuteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "approvalToken" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "expectedPayloadHash" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "recipientEmail" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "recipientPhone" : {
+            "type" : "string",
+            "maxLength" : 32,
+            "minLength" : 0
+          },
+          "simulateEmailFailures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ActionExecutionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "$ref" : "#/components/schemas/ActionResponse"
+          },
+          "executed" : {
+            "type" : "boolean"
+          },
+          "fallbackChannel" : {
+            "type" : "string"
+          },
+          "waMeUrl" : {
+            "type" : "string"
+          },
+          "copyPasteText" : {
+            "type" : "string"
+          },
+          "attempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedDeadline" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "rescheduledReminders" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReminderResponse"
+            }
+          },
+          "pdfSizeBytes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "errorMessage" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReminderResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "INVOICE", "DEADLINE", "FOLLOW_UP" ]
+          },
+          "scheduledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "SENT", "CANCELLED" ]
+          }
+        }
+      },
+      "ActionApprovalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "$ref" : "#/components/schemas/ActionResponse"
+          },
+          "approvalToken" : {
+            "type" : "string"
+          },
+          "tokenExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "payloadHash" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PaymentMilestoneStatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "UNPAID", "PAID" ]
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "SseEmitter" : {
+        "type" : "object",
+        "properties" : {
+          "timeout" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "AgentRunExportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "run" : {
+            "$ref" : "#/components/schemas/AgentRunResponse"
+          },
+          "traceSteps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TraceStepResponse"
+            }
+          },
+          "findings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FindingResponse"
+            }
+          },
+          "actions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActionResponse"
+            }
+          },
+          "hiddenBill" : {
+            "$ref" : "#/components/schemas/HiddenBillResponse"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "HiddenBillResponse" : {
+        "type" : "object",
+        "properties" : {
+          "projectId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalUnbilledHours" : {
+            "type" : "number"
+          },
+          "totalExtraCost" : {
+            "type" : "number"
+          },
+          "maxDeadlineShiftDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "findingCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "breakdownByType" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TypeBreakdown"
+            }
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TypeBreakdown" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "OUT_OF_SCOPE", "REVISION_OVERAGE", "LATE_PAYMENT", "DEADLINE_SHIFT", "IMPLICIT_COMMITMENT", "AMBIGUOUS" ]
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hours" : {
+            "type" : "number"
+          },
+          "cost" : {
+            "type" : "number"
+          },
+          "maxDeadlineShiftDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "AgreementClarificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "agreementItemId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DELIVERABLE", "REVISION_LIMIT", "PRICE", "MILESTONE", "DEADLINE", "PAYMENT" ]
+          },
+          "currentValue" : {
+            "type" : "string"
+          },
+          "sourceQuote" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "question" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
+  }
+}

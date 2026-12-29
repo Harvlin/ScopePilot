@@ -38,6 +38,14 @@ public class ActionController {
                 .body(actionService.selectStrategy(projectId, findingId, request));
     }
 
+    @PostMapping("/api/v1/findings/{findingId}/resolve")
+    public ResponseEntity<List<ActionResponse>> resolveFinding(
+            @PathVariable Long findingId,
+            @Valid @RequestBody StrategySelectionRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(actionService.resolveFinding(findingId, request));
+    }
+
     @PostMapping("/api/v1/projects/{projectId}/findings/{findingId}/actions")
     public ResponseEntity<ActionResponse> createAction(
             @PathVariable Long projectId,

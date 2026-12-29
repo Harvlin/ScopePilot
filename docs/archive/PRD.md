@@ -1,4 +1,4 @@
-PRD ScopePilot (v1.1)
+PRD ScopePilot (v1.1) (OLD VERSION)
 An AI agent that protects freelancer revenue by auditing project agreements against client conversations.
 
 Track: Software Development, Tech League 2026 (GDGoC IPB University).

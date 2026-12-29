@@ -14,7 +14,10 @@ public record ActionResponse(
         ActionTier tier,
         ActionStatus status,
         String payloadHash,
+        LocalDateTime tokenExpiresAt,
         LocalDateTime approvedAt,
+        String waMeUrl,
+        String errorMessage,
         String disclaimer
 ) {
 }

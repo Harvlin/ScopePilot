@@ -1,21 +1,123 @@
 package com.scopepilot.backend.validators;
 
 import tools.jackson.databind.JsonNode;
+import com.scopepilot.backend.domain.entities.AgreementItem;
+import com.scopepilot.backend.domain.entities.Message;
+import com.scopepilot.backend.domain.entities.PaymentMilestone;
+import com.scopepilot.backend.domain.enums.AgreementItemType;
+import com.scopepilot.backend.domain.enums.ConfirmationStatus;
 import com.scopepilot.backend.domain.enums.EvidenceType;
 import com.scopepilot.backend.domain.enums.FindingType;
+import com.scopepilot.backend.domain.enums.PaymentStatus;
 import com.scopepilot.backend.exceptions.EvidenceValidationException;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Component
 public class FindingEvidenceValidator {
 
     private static final BigDecimal MIN_CONFIDENCE = new BigDecimal("0.700");
+    private static final Pattern REVISION_INT = Pattern.compile("(\\d+)");
+
+    public void validateAgainstProjectLedger(
+            FindingType type,
+            JsonNode payload,
+            List<AgreementItem> agreementItems,
+            List<PaymentMilestone> milestones,
+            List<Message> messages) {
+        if (type == FindingType.AMBIGUOUS || payload == null || !payload.isObject()) {
+            return;
+        }
+        switch (type) {
+            case OUT_OF_SCOPE -> {
+                if (agreementItems != null && !agreementItems.isEmpty()) {
+                    List<String> knownDeliverables = agreementItems.stream()
+                            .filter(i -> i.getType() == AgreementItemType.DELIVERABLE)
+                            .map(i -> i.getValue().trim().toLowerCase(Locale.ROOT))
+                            .toList();
+                    if (!knownDeliverables.isEmpty()) {
+                        boolean matchesDb = false;
+                        for (JsonNode d : payload.path("related_deliverables")) {
+                            String candidate = d.asText("").trim().toLowerCase(Locale.ROOT);
+                            if (knownDeliverables.stream().anyMatch(k -> k.contains(candidate) || candidate.contains(k))) {
+                                matchesDb = true;
+                                break;
+                            }
+                        }
+                        if (!matchesDb) {
+                            throw new EvidenceValidationException(
+                                    "related_deliverables must reference an agreement deliverable stored in the project ledger");
+                        }
+                    }
+                }
+            }
+            case REVISION_OVERAGE -> {
+                if (agreementItems != null) {
+                    Optional<AgreementItem> limitItem = agreementItems.stream()
+                            .filter(i -> i.getType() == AgreementItemType.REVISION_LIMIT)
+                            .findFirst();
+                    if (limitItem.isPresent()) {
+                        AgreementItem item = limitItem.get();
+                        if (item.getConfirmationStatus() == ConfirmationStatus.AMBIGUOUS) {
+                            throw new EvidenceValidationException(
+                                    "Cannot confirm REVISION_OVERAGE while revision_limit is AMBIGUOUS");
+                        }
+                        Matcher m = REVISION_INT.matcher(item.getValue() == null ? "" : item.getValue());
+                        if (m.find()) {
+                            int ledgerLimit = Integer.parseInt(m.group(1));
+                            int claimedLimit = payload.path("revision_limit").asInt(-1);
+                            int claimedUsed = payload.path("revisions_used").asInt(-1);
+                            if (claimedLimit != ledgerLimit || claimedUsed <= ledgerLimit) {
+                                throw new EvidenceValidationException(
+                                        "REVISION_OVERAGE must match the ledger revision_limit (" + ledgerLimit + ")");
+                            }
+                        }
+                    }
+                }
+            }
+            case LATE_PAYMENT -> {
+                if (milestones != null && !milestones.isEmpty()) {
+                    JsonNode ms = payload.path("payment_milestone");
+                    long msId = ms.path("id").asLong(-1);
+                    String msName = ms.path("milestone_name").asText("");
+                    LocalDate dueDate = LocalDate.parse(ms.path("due_date").asText());
+                    LocalDate currentDate = LocalDate.parse(payload.path("current_date").asText());
+                    boolean matchesUnpaid = milestones.stream().anyMatch(m ->
+                            (msId > 0 ? m.getId().equals(msId)
+                                    : msName.isBlank() || m.getMilestoneName().equalsIgnoreCase(msName))
+                                    && m.getStatus() == PaymentStatus.UNPAID
+                                    && m.getDueDate().equals(dueDate)
+                                    && currentDate.isAfter(m.getDueDate()));
+                    if (!matchesUnpaid) {
+                        throw new EvidenceValidationException(
+                                "LATE_PAYMENT must cite an UNPAID overdue milestone from the project ledger");
+                    }
+                }
+            }
+            case DEADLINE_SHIFT -> {
+                if (agreementItems != null && !agreementItems.isEmpty()) {
+                    boolean hasDeadline = agreementItems.stream()
+                            .anyMatch(i -> i.getType() == AgreementItemType.DEADLINE);
+                    if (!hasDeadline) {
+                        throw new EvidenceValidationException(
+                                "DEADLINE_SHIFT requires a DEADLINE item in the project ledger");
+                    }
+                }
+            }
+            case IMPLICIT_COMMITMENT -> {
+                // Quote non-emptiness already validated; optional DB message trace stays supported.
+            }
+            case AMBIGUOUS -> { }
+        }
+    }
 
     public Optional<String> missingEvidenceQuestion(FindingType type, JsonNode payload) {
         if (payload == null || !payload.isObject() || type == FindingType.AMBIGUOUS) {

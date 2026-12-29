@@ -3,14 +3,18 @@ package com.scopepilot.backend.controllers;
 import com.scopepilot.backend.domain.dto.AgreementClarificationResponse;
 import com.scopepilot.backend.domain.dto.AgreementIngestionRequest;
 import com.scopepilot.backend.domain.dto.AgreementIngestionResponse;
+import com.scopepilot.backend.domain.dto.AgreementItemCreateRequest;
 import com.scopepilot.backend.domain.dto.AgreementItemResolutionRequest;
 import com.scopepilot.backend.domain.dto.AgreementItemResponse;
 import com.scopepilot.backend.domain.dto.AgreementItemUpdateRequest;
 import com.scopepilot.backend.domain.dto.PaymentMilestoneResponse;
 import com.scopepilot.backend.domain.dto.PaymentMilestoneStatusRequest;
+import com.scopepilot.backend.domain.dto.ReminderResponse;
 import com.scopepilot.backend.services.PhaseTwoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -19,7 +23,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -36,9 +42,23 @@ public class AgreementController {
         return ResponseEntity.accepted().body(phaseTwoService.ingestAgreement(projectId, request));
     }
 
+    @PostMapping(value = "/agreements/ingest-pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AgreementIngestionResponse> ingestAgreementPdf(
+            @PathVariable Long projectId, @RequestPart("file") MultipartFile file) {
+        return ResponseEntity.accepted().body(phaseTwoService.ingestAgreementPdf(projectId, file));
+    }
+
     @GetMapping("/agreement-items")
     public List<AgreementItemResponse> getAgreementItems(@PathVariable Long projectId) {
         return phaseTwoService.getAgreementItems(projectId);
+    }
+
+    @PostMapping("/agreement-items")
+    public ResponseEntity<AgreementItemResponse> createAgreementItem(
+            @PathVariable Long projectId,
+            @Valid @RequestBody AgreementItemCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(phaseTwoService.createAgreementItem(projectId, request));
     }
 
     @PutMapping("/agreement-items/{itemId}")
@@ -62,11 +82,21 @@ public class AgreementController {
         return phaseTwoService.resolveAgreementClarification(projectId, itemId, request);
     }
 
+    @GetMapping("/milestones")
+    public List<PaymentMilestoneResponse> getMilestones(@PathVariable Long projectId) {
+        return phaseTwoService.getProjectMilestones(projectId);
+    }
+
     @PatchMapping("/milestones/{milestoneId}/status")
     public PaymentMilestoneResponse updateMilestoneStatus(
             @PathVariable Long projectId,
             @PathVariable Long milestoneId,
             @Valid @RequestBody PaymentMilestoneStatusRequest request) {
         return phaseTwoService.updateMilestoneStatus(projectId, milestoneId, request);
+    }
+
+    @GetMapping("/reminders")
+    public List<ReminderResponse> getReminders(@PathVariable Long projectId) {
+        return phaseTwoService.getProjectReminders(projectId);
     }
 }

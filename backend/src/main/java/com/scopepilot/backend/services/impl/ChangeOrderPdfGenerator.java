@@ -10,6 +10,8 @@ import com.scopepilot.backend.domain.dto.AuditDisclaimer;
 import com.scopepilot.backend.domain.entities.Action;
 import com.scopepilot.backend.domain.entities.Finding;
 import com.scopepilot.backend.domain.entities.Project;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
@@ -20,6 +22,22 @@ import java.util.Locale;
 
 @Component
 public class ChangeOrderPdfGenerator {
+
+    private final int defaultSimulatedFailures;
+
+    @Autowired
+    public ChangeOrderPdfGenerator(
+            @Value("${scopepilot.pdf.simulate-failures:0}") int defaultSimulatedFailures) {
+        this.defaultSimulatedFailures = Math.max(0, defaultSimulatedFailures);
+    }
+
+    public ChangeOrderPdfGenerator() {
+        this(0);
+    }
+
+    public int defaultSimulatedFailures() {
+        return defaultSimulatedFailures;
+    }
 
     public byte[] generate(Action action, boolean finalized) {
         Finding finding = action.getFinding();
@@ -61,6 +79,22 @@ public class ChangeOrderPdfGenerator {
         } catch (DocumentException exception) {
             throw new IllegalStateException("Failed to generate change order PDF", exception);
         }
+    }
+
+    public String generatePlainTextFallback(Action action, boolean finalized) {
+        Finding finding = action.getFinding();
+        Project project = finding.getProject();
+        return (finalized ? "CHANGE ORDER (FINALIZED - PLAIN TEXT FALLBACK)" : "CHANGE ORDER (DRAFT - PLAIN TEXT FALLBACK)") + "\n"
+                + "Date: " + LocalDate.now() + "\n"
+                + "Project: " + project.getName() + " | Client: " + project.getClientName() + "\n"
+                + "Action ID: " + action.getId() + " | Finding ID: " + finding.getId()
+                + " (" + finding.getType().name() + ")\n"
+                + "Estimated Hours: " + formatDecimal(finding.getEstimatedHours()) + " hours\n"
+                + "Hourly Rate: " + formatRupiah(project.getHourlyRate()) + "\n"
+                + "Estimated Extra Cost: " + formatRupiah(finding.getEstimatedCost()) + "\n"
+                + "Deadline Shift: +" + finding.getDeadlineShiftDays() + " day(s)\n\n"
+                + (action.getDraftContent() == null ? "" : action.getDraftContent()) + "\n\n"
+                + "Notice: " + AuditDisclaimer.ESTIMATE_ONLY;
     }
 
     private String formatDecimal(BigDecimal value) {

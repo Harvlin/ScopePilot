@@ -24,7 +24,7 @@ import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
 import com.scopepilot.backend.services.PhaseTwoService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -35,7 +35,6 @@ import java.util.Locale;
 import java.util.Map;
 
 @Component
-@RequiredArgsConstructor
 public class PhaseThreeToolSet {
 
     private final ProjectRepository projectRepository;
@@ -50,15 +49,72 @@ public class PhaseThreeToolSet {
     private final ChangeOrderPdfGenerator changeOrderPdfGenerator;
     private final SandboxEmailSender sandboxEmailSender;
     private final DeadlineRescheduler deadlineRescheduler;
+    private final DeterministicChatTriager chatTriager;
+    private final AgreementExtractor agreementExtractor;
+    private final HistoryInvestigationService historyInvestigationService;
+
+    @Autowired
+    public PhaseThreeToolSet(
+            ProjectRepository projectRepository,
+            AgreementItemRepository agreementItemRepository,
+            PaymentMilestoneRepository paymentMilestoneRepository,
+            MessageRepository messageRepository,
+            RateCardItemRepository rateCardItemRepository,
+            ReminderRepository reminderRepository,
+            ActionRepository actionRepository,
+            PhaseTwoService phaseTwoService,
+            ImpactCalculator impactCalculator,
+            ChangeOrderPdfGenerator changeOrderPdfGenerator,
+            SandboxEmailSender sandboxEmailSender,
+            DeadlineRescheduler deadlineRescheduler,
+            DeterministicChatTriager chatTriager,
+            AgreementExtractor agreementExtractor,
+            HistoryInvestigationService historyInvestigationService) {
+        this.projectRepository = projectRepository;
+        this.agreementItemRepository = agreementItemRepository;
+        this.paymentMilestoneRepository = paymentMilestoneRepository;
+        this.messageRepository = messageRepository;
+        this.rateCardItemRepository = rateCardItemRepository;
+        this.reminderRepository = reminderRepository;
+        this.actionRepository = actionRepository;
+        this.phaseTwoService = phaseTwoService;
+        this.impactCalculator = impactCalculator;
+        this.changeOrderPdfGenerator = changeOrderPdfGenerator;
+        this.sandboxEmailSender = sandboxEmailSender;
+        this.deadlineRescheduler = deadlineRescheduler;
+        this.chatTriager = chatTriager;
+        this.agreementExtractor = agreementExtractor;
+        this.historyInvestigationService = historyInvestigationService;
+    }
+
+    public PhaseThreeToolSet(
+            ProjectRepository projectRepository,
+            AgreementItemRepository agreementItemRepository,
+            PaymentMilestoneRepository paymentMilestoneRepository,
+            MessageRepository messageRepository,
+            RateCardItemRepository rateCardItemRepository,
+            ReminderRepository reminderRepository,
+            ActionRepository actionRepository,
+            PhaseTwoService phaseTwoService,
+            ImpactCalculator impactCalculator,
+            ChangeOrderPdfGenerator changeOrderPdfGenerator,
+            SandboxEmailSender sandboxEmailSender,
+            DeadlineRescheduler deadlineRescheduler) {
+        this(projectRepository, agreementItemRepository, paymentMilestoneRepository, messageRepository,
+                rateCardItemRepository, reminderRepository, actionRepository, phaseTwoService, impactCalculator,
+                changeOrderPdfGenerator, sandboxEmailSender, deadlineRescheduler,
+                new DeterministicChatTriager(), new AgreementExtractor(), null);
+    }
 
     public List<AgentTool> tools() {
         return List.of(
                 tool("parse_document", ActionTier.T0, this::parseDocument),
                 tool("extract_agreement", ActionTier.T0, this::extractAgreement),
                 tool("read_chat_window", ActionTier.T0, this::readChatWindow),
+                tool("triage_candidates", ActionTier.T0, this::triageCandidates),
                 tool("query_ledger", ActionTier.T0, this::queryLedger),
-                tool("match_clauses_batch", ActionTier.T0, this::matchClausesBatch),
-                tool("estimate_impacts_batch", ActionTier.T0, this::estimateImpactsBatch),
+                tool("match_clauses", ActionTier.T0, this::matchClauses),
+                tool("estimate_impact", ActionTier.T0, this::estimateImpact),
                 tool("ask_user", ActionTier.T0, this::askUser),
                 tool("update_ledger", ActionTier.T1, this::updateLedger),
                 tool("draft_change_order", ActionTier.T1, this::draftChangeOrder),
@@ -73,6 +129,7 @@ public class PhaseThreeToolSet {
         if (text == null || text.isBlank()) {
             return new AgentToolResult("No document text was provided", Map.of("available", false));
         }
+        context.observations().put("rawDocumentText", text);
         context.observations().put("documentText", UntrustedDataEnvelope.wrap("DOCUMENT", text));
         return new AgentToolResult(
                 "Document text accepted as untrusted data (" + text.length() + " characters)",
@@ -80,31 +137,95 @@ public class PhaseThreeToolSet {
     }
 
     private AgentToolResult extractAgreement(AgentToolContext context, Map<String, Object> arguments) {
+        Object rawObj = context.observations().get("rawDocumentText");
+        if (!(rawObj instanceof String rawText) || rawText.isBlank()) {
+            return new AgentToolResult(
+                    "No parsed document text available; user confirmation is required",
+                    Map.of("items", List.of(), "requiresUserInput", true),
+                    true,
+                    "Please upload or paste the contract text and confirm deliverables, revision limit, price, milestones, and deadline.");
+        }
+        Project project = projectRepository.findById(context.projectId())
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + context.projectId()));
+        List<AgreementItem> existing = agreementItemRepository.findByProjectIdOrderByIdAsc(context.projectId());
+        if (!existing.isEmpty()) {
+            boolean hasAmbiguous = existing.stream()
+                    .anyMatch(item -> item.getConfirmationStatus() == ConfirmationStatus.AMBIGUOUS);
+            return new AgentToolResult(
+                    "Agreement ledger already contains " + existing.size() + " item(s)",
+                    Map.of("itemCount", existing.size(), "requiresUserInput", hasAmbiguous),
+                    hasAmbiguous,
+                    hasAmbiguous ? "Please resolve the ambiguous revision or payment clauses before proceeding." : null);
+        }
+        List<AgreementItem> extracted = agreementExtractor.extractItems(
+                project, List.of(new PdfTextExtractor.ExtractedPage(1, rawText)));
+        if (!extracted.isEmpty()) {
+            agreementItemRepository.saveAll(extracted);
+        }
+        boolean hasAmbiguous = extracted.isEmpty() || extracted.stream()
+                .anyMatch(item -> item.getConfirmationStatus() == ConfirmationStatus.AMBIGUOUS);
+        String question = extracted.isEmpty()
+                ? "Could not extract structured clauses automatically; please enter and confirm the agreement ledger."
+                : (hasAmbiguous ? "An agreement term (such as revision limit) is ambiguous. Please clarify before continuing." : null);
         return new AgentToolResult(
-                "Automatic agreement extraction is not configured; user confirmation is required",
-                Map.of("items", List.of(), "requiresUserInput", true),
-                true,
-                "Please review the document and enter or confirm deliverables, revision limits, price, milestones, and deadline.");
+                "Extracted " + extracted.size() + " candidate agreement item(s) for confirmation",
+                Map.of("itemCount", extracted.size(), "requiresUserInput", hasAmbiguous),
+                hasAmbiguous,
+                question);
     }
 
     private AgentToolResult readChatWindow(AgentToolContext context, Map<String, Object> arguments) {
         String keyword = context.request().chatKeyword();
-        List<Map<String, Object>> messages = messageRepository.findByProjectIdOrderBySentAtAsc(context.projectId())
+        List<Message> rawMessages = messageRepository.findByProjectIdOrderBySentAtAsc(context.projectId());
+        List<Map<String, Object>> messages = rawMessages
                 .stream()
                 .filter(message -> keyword == null || keyword.isBlank()
                         || message.getContent().toLowerCase(Locale.ROOT)
                         .contains(keyword.toLowerCase(Locale.ROOT)))
                 .map(message -> {
                     Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("id", message.getId());
                     row.put("sentAt", message.getSentAt());
                     row.put("sender", message.getSender().name());
                     row.put("content", UntrustedDataEnvelope.wrap("CHAT", message.getContent()));
                     return row;
                 })
                 .toList();
+        context.observations().put("rawMessages", rawMessages);
         context.observations().put("messages", messages);
         return new AgentToolResult("Read " + messages.size() + " chat messages as untrusted data",
                 Map.of("messageCount", messages.size(), "messages", messages));
+    }
+
+    private AgentToolResult triageCandidates(AgentToolContext context, Map<String, Object> arguments) {
+        @SuppressWarnings("unchecked")
+        List<Message> rawMessages = context.observations().get("rawMessages") instanceof List<?> list
+                ? (List<Message>) list
+                : messageRepository.findByProjectIdOrderBySentAtAsc(context.projectId());
+        boolean hasDoc = context.observations().containsKey("documentText")
+                || !agreementItemRepository.findByProjectIdOrderByIdAsc(context.projectId()).isEmpty();
+        DeterministicChatTriager.TriageResult triage = chatTriager.triage(rawMessages, hasDoc);
+        context.observations().put("triage", triage);
+
+        if (!triage.unUploadedDocumentReferences().isEmpty()) {
+            String question = "Chat references an un-uploaded document ('sesuai brief kemarin'). Please upload or paste that brief before continuing.";
+            context.observations().put("needsUserInput", true);
+            context.observations().put("userQuestion", question);
+            return new AgentToolResult(
+                    "Detected un-uploaded document reference during triage",
+                    Map.of("candidateCount", triage.candidates().size(),
+                            "runningRevisionCount", triage.runningRevisionCount(),
+                            "requiresUserInput", true),
+                    true,
+                    question);
+        }
+
+        return new AgentToolResult(
+                "Triaged " + triage.candidates().size() + " candidate message(s); running revision count = "
+                        + triage.runningRevisionCount(),
+                Map.of("candidateCount", triage.candidates().size(),
+                        "runningRevisionCount", triage.runningRevisionCount(),
+                        "groupedMessageIds", triage.groupedMessageIds()));
     }
 
     private AgentToolResult queryLedger(AgentToolContext context, Map<String, Object> arguments) {
@@ -133,7 +254,7 @@ public class PhaseThreeToolSet {
         ledger.put("hourlyRate", project.getHourlyRate());
         ledger.put("agreementItems", agreementItems);
         ledger.put("paymentMilestones", milestones);
-        ledger.put("standardHourCatalog", rateCardItemRepository.findByProjectIdOrderByIdAsc(context.projectId())
+        ledger.put("effortCatalog", rateCardItemRepository.findByProjectIdOrderByIdAsc(context.projectId())
                 .stream()
                 .map(item -> Map.of(
                         "category", item.getCategory(),
@@ -159,7 +280,7 @@ public class PhaseThreeToolSet {
         return row;
     }
 
-    private AgentToolResult matchClausesBatch(AgentToolContext context, Map<String, Object> arguments) {
+    private AgentToolResult matchClauses(AgentToolContext context, Map<String, Object> arguments) {
         List<?> messages = (List<?>) context.observations().getOrDefault("messages", List.of());
         List<?> agreementItems = context.observations().containsKey("ledger")
                 ? (List<?>) ((Map<?, ?>) context.observations().get("ledger")).get("agreementItems")
@@ -168,25 +289,53 @@ public class PhaseThreeToolSet {
                 .filter(Map.class::isInstance)
                 .map(Map.class::cast)
                 .anyMatch(item -> ConfirmationStatus.AMBIGUOUS.name().equals(item.get("confirmationStatus")));
-        if (!messages.isEmpty()) {
-            String question = hasAmbiguousTerms
-                    ? "Please resolve the ambiguous agreement terms before classifying chat requests."
-                    : "The clause matcher is a stub; please identify which imported client messages require review.";
+        if (hasAmbiguousTerms) {
+            String question = "Please resolve the ambiguous agreement terms (e.g., revision limit) before concluding.";
             context.observations().put("needsUserInput", true);
             context.observations().put("userQuestion", question);
             return new AgentToolResult(
-                    "No automated clause classification was made; human review is required",
+                    "Agreement ledger contains ambiguous clauses requiring user clarification",
+                    Map.of("candidateCount", 0, "requiresUserInput", true),
+                    true,
+                    question);
+        }
+
+        if (historyInvestigationService != null) {
+            var outcome = historyInvestigationService.investigateHistory(
+                    context.projectId(), context.request().impactItems(), LocalDate.now());
+            if (outcome.requiresUserInput()) {
+                context.observations().put("needsUserInput", true);
+                context.observations().put("userQuestion", outcome.userQuestion());
+                return new AgentToolResult(
+                        "Clarification needed before concluding clause matching",
+                        Map.of("candidateCount", outcome.createdFindings().size(), "requiresUserInput", true),
+                        true,
+                        outcome.userQuestion());
+            }
+            if (!outcome.createdFindings().isEmpty()) {
+                return new AgentToolResult(
+                        "Matched and validated " + outcome.createdFindings().size()
+                                + " finding(s); revision count = " + outcome.runningRevisionCount(),
+                        Map.of("findingCount", outcome.createdFindings().size(),
+                                "runningRevisionCount", outcome.runningRevisionCount()));
+            }
+        }
+
+        if (!messages.isEmpty()) {
+            String question = "Imported chat messages need human review before creating findings.";
+            context.observations().put("needsUserInput", true);
+            context.observations().put("userQuestion", question);
+            return new AgentToolResult(
+                    "No automated finding created; human review requested",
                     Map.of("candidateCount", 0, "requiresUserInput", true),
                     true,
                     question);
         }
         return new AgentToolResult("No chat messages were available for clause matching",
-                Map.of("candidateCount", 0, "requiresUserInput", hasAmbiguousTerms),
-                hasAmbiguousTerms,
-                hasAmbiguousTerms ? "Please resolve the ambiguous agreement terms before analysis." : null);
+                Map.of("candidateCount", 0, "requiresUserInput", false));
     }
 
-    private AgentToolResult estimateImpactsBatch(AgentToolContext context, Map<String, Object> arguments) {
+    private AgentToolResult estimateImpact(AgentToolContext context, Map<String, Object> arguments) {
         List<String> requestedItems = context.request().impactItems() == null
                 ? List.of()
                 : context.request().impactItems();
@@ -209,8 +358,13 @@ public class PhaseThreeToolSet {
         result.put("estimatedCost", calculation.totalCost());
         result.put("deadlineShiftDays", calculation.deadlineShiftDays());
         result.put("shiftedDeadline", calculation.shiftedDeadline());
+        if (historyInvestigationService != null) {
+            var hiddenBill = historyInvestigationService.computeHiddenBill(context.projectId());
+            result.put("hiddenBillHours", hiddenBill.totalUnbilledHours());
+            result.put("hiddenBillCost", hiddenBill.totalExtraCost());
+        }
         context.observations().put("impacts", result);
-        return new AgentToolResult("Calculated impact from the project catalog and hourly rate", result);
+        return new AgentToolResult("Calculated impact from EffortCatalog and hourly rate", result);
     }
 
     private AgentToolResult askUser(AgentToolContext context, Map<String, Object> arguments) {
@@ -247,12 +401,34 @@ public class PhaseThreeToolSet {
         if (arguments.get("actionId") instanceof Number actionNumber) {
             Action action = actionRepository.findWithProjectById(actionNumber.longValue())
                     .orElseThrow(() -> new ResourceNotFoundException("Action not found: " + actionNumber.longValue()));
-            byte[] pdf = changeOrderPdfGenerator.generate(action, false);
+            int remainingSimulatedFailures = resolveSimulatedPdfFailures(arguments);
+            String lastError = null;
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                try {
+                    if (remainingSimulatedFailures > 0) {
+                        remainingSimulatedFailures--;
+                        throw new IllegalStateException("Simulated PDF generator error on attempt " + attempt);
+                    }
+                    byte[] pdf = changeOrderPdfGenerator.generate(action, false);
+                    return new AgentToolResult(
+                            "Generated draft change order PDF (" + pdf.length + " bytes) on attempt " + attempt,
+                            Map.of("executed", true,
+                                    "attempts", attempt,
+                                    "pdfSizeBytes", pdf.length,
+                                    "draft", action.getDraftContent() == null ? "" : action.getDraftContent(),
+                                    "disclaimer", AuditDisclaimer.ESTIMATE_ONLY));
+                } catch (RuntimeException exception) {
+                    lastError = exception.getMessage();
+                }
+            }
+            String plainText = changeOrderPdfGenerator.generatePlainTextFallback(action, false);
             return new AgentToolResult(
-                    "Generated draft change order PDF (" + pdf.length + " bytes)",
+                    "PDF rendering failed after 1 retry; generated plain-text change order fallback",
                     Map.of("executed", true,
-                            "pdfSizeBytes", pdf.length,
-                            "draft", action.getDraftContent() == null ? "" : action.getDraftContent(),
+                            "attempts", 2,
+                            "fallbackChannel", "PLAIN_TEXT_CHANGE_ORDER",
+                            "copyPasteText", plainText,
+                            "errorMessage", lastError == null ? "PDF generation failed" : lastError,
                             "disclaimer", AuditDisclaimer.ESTIMATE_ONLY));
         }
         Object impacts = context.observations().getOrDefault("impacts", Map.of());
@@ -261,6 +437,16 @@ public class PhaseThreeToolSet {
                 Map.of("draft", "Change order draft — review scope, estimate, price, and schedule before use.",
                         "impact", impacts,
                         "disclaimer", AuditDisclaimer.ESTIMATE_ONLY));
+    }
+
+    private int resolveSimulatedPdfFailures(Map<String, Object> arguments) {
+        if (arguments.get("simulatePdfFailures") instanceof Number n) {
+            return Math.max(0, n.intValue());
+        }
+        if (Boolean.TRUE.equals(arguments.get("simulatePdfFailure"))) {
+            return 2;
+        }
+        return changeOrderPdfGenerator.defaultSimulatedFailures();
     }
 
     private AgentToolResult draftMessage(AgentToolContext context, Map<String, Object> arguments) {

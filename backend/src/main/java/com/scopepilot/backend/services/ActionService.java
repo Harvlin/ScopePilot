@@ -14,6 +14,8 @@ public interface ActionService {
 
     List<ActionResponse> selectStrategy(Long projectId, Long findingId, StrategySelectionRequest request);
 
+    List<ActionResponse> resolveFinding(Long findingId, StrategySelectionRequest request);
+
     ActionResponse createAction(Long projectId, Long findingId, ActionCreateRequest request);
 
     List<ActionResponse> getProjectActions(Long projectId);

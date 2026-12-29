@@ -67,4 +67,7 @@ public class TraceStep {
 
     @Column(name = "duration_ms")
     private Long durationMs;
+
+    @Column(name = "remaining_budget")
+    private Integer remainingBudget;
 }

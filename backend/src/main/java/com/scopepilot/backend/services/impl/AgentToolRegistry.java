@@ -11,6 +11,10 @@ import java.util.stream.Collectors;
 @Component
 public class AgentToolRegistry {
 
+    private static final Map<String, String> TOOL_ALIASES = Map.of(
+            "match_clauses_batch", "match_clauses",
+            "estimate_impacts_batch", "estimate_impact");
+
     private final Map<String, AgentTool> tools;
     private final T2ApprovalGate approvalGate;
 
@@ -22,7 +26,8 @@ public class AgentToolRegistry {
 
     public AgentToolResult execute(String name, AgentToolContext context, Map<String, Object> arguments)
             throws Exception {
-        AgentTool tool = tools.get(name);
+        String canonicalName = TOOL_ALIASES.getOrDefault(name, name);
+        AgentTool tool = tools.get(canonicalName);
         if (tool == null) {
             throw new ResourceNotFoundException("Unknown agent tool: " + name);
         }

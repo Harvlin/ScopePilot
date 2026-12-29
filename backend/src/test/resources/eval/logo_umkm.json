@@ -1,0 +1,70 @@
+{
+  "datasetId": "logo_umkm",
+  "project": {
+    "name": "UMKM Logo Redesign",
+    "clientName": "Kedai Nusantara",
+    "hourlyRate": 75000.00
+  },
+  "agreementItems": [
+    { "type": "DELIVERABLE", "value": "Primary Logo + Brand Guidelines (2 concepts)", "sourceQuote": "Deliver 2 logo concepts and brand color guidelines.", "page": 1, "confirmationStatus": "CONFIRMED" },
+    { "type": "REVISION_LIMIT", "value": "2", "sourceQuote": "Maximum 2 minor revisions included.", "page": 1, "confirmationStatus": "CONFIRMED", "revisionsUsed": 0 },
+    { "type": "PRICE", "value": "Rp3,000,000", "sourceQuote": "Total fee Rp3,000,000.", "page": 1, "confirmationStatus": "CONFIRMED" },
+    { "type": "DEADLINE", "value": "2027-01-10", "sourceQuote": "Final files due 2027-01-10.", "page": 1, "confirmationStatus": "CONFIRMED" }
+  ],
+  "effortCatalog": [
+    { "category": "Revision", "description": "Minor UI revision", "standardHours": 2.00 },
+    { "category": "Asset", "description": "Additional packaging mockup", "standardHours": 3.00 }
+  ],
+  "milestones": [
+    { "id": 1, "milestoneName": "DP 50%", "amount": 1500000.00, "dueDate": "2026-12-15", "status": "PAID" }
+  ],
+  "currentDate": "2026-12-22",
+  "messages": [
+    { "id": 1, "sentAt": "2026-12-15T09:00:00", "sender": "CLIENT", "content": "Halo mas, DP 50% sudah saya transfer ya.", "label": "DISTRACTOR" },
+    { "id": 2, "sentAt": "2026-12-15T09:10:00", "sender": "FREELANCER", "content": "Terima kasih kak, sudah masuk. Saya mulai riset konsepnya.", "label": "DISTRACTOR" },
+    { "id": 3, "sentAt": "2026-12-15T11:00:00", "sender": "CLIENT", "content": "Referensi warna suka yang earthy tone coklat dan krem.", "label": "DISTRACTOR" },
+    { "id": 4, "sentAt": "2026-12-15T11:05:00", "sender": "FREELANCER", "content": "Siap kak, cocok dengan tema Nusantara.", "label": "DISTRACTOR" },
+    { "id": 5, "sentAt": "2026-12-16T10:00:00", "sender": "FREELANCER", "content": "Ini 2 konsep logo awal sudah saya kirim via PDF ya.", "label": "DISTRACTOR" },
+    { "id": 6, "sentAt": "2026-12-16T10:30:00", "sender": "CLIENT", "content": "Keren konsep A nya, saya suka tipografinya!", "label": "DISTRACTOR" },
+    { "id": 7, "sentAt": "2026-12-16T14:00:00", "sender": "CLIENT", "content": "Kalau konsep B agak terlalu modern buat target pasar kami.", "label": "DISTRACTOR" },
+    { "id": 8, "sentAt": "2026-12-16T14:15:00", "sender": "FREELANCER", "content": "Oke berarti kita lanjut kembangkan konsep A ya.", "label": "DISTRACTOR" },
+    { "id": 9, "sentAt": "2026-12-17T09:00:00", "sender": "CLIENT", "content": "Revisi 1: coba ganti warna dikit di bagian daunnya jadi lebih cerah.", "label": "REVISION_1" },
+    { "id": 10, "sentAt": "2026-12-17T13:00:00", "sender": "FREELANCER", "content": "Sudah saya perbarui warna daunnya kak.", "label": "DISTRACTOR" },
+    { "id": 11, "sentAt": "2026-12-17T15:00:00", "sender": "CLIENT", "content": "Warnanya sudah oke banget sekarang.", "label": "DISTRACTOR" },
+    { "id": 12, "sentAt": "2026-12-17T16:00:00", "sender": "CLIENT", "content": "Nanti file final ada format SVG sama PNG transparan kan?", "label": "DISTRACTOR" },
+    { "id": 13, "sentAt": "2026-12-17T16:10:00", "sender": "FREELANCER", "content": "Iya kak lengkap AI, EPS, SVG, dan PNG.", "label": "DISTRACTOR" },
+    { "id": 14, "sentAt": "2026-12-18T10:00:00", "sender": "CLIENT", "content": "Revisi 2: kecil aja, huruf K nya agak ditebalin.", "label": "REVISION_2" },
+    { "id": 15, "sentAt": "2026-12-18T14:00:00", "sender": "FREELANCER", "content": "Siap, ketebalan huruf K sudah disesuaikan.", "label": "DISTRACTOR" },
+    { "id": 16, "sentAt": "2026-12-18T15:00:00", "sender": "CLIENT", "content": "Oke kelihatan lebih tegas di ukuran kecil.", "label": "DISTRACTOR" },
+    { "id": 17, "sentAt": "2026-12-18T17:00:00", "sender": "CLIENT", "content": "Tadi partner saya ikut lihat, katanya bagus.", "label": "DISTRACTOR" },
+    { "id": 18, "sentAt": "2026-12-19T09:00:00", "sender": "CLIENT", "content": "Pagi mas, maaf weekend mengganggu.", "label": "DISTRACTOR" },
+    { "id": 19, "sentAt": "2026-12-19T09:15:00", "sender": "CLIENT", "content": "Revisi tipis dong: bisa kan ubah ikon cangkirnya jadi lebih minimalis?", "label": "REVISION_3_CROSSING" },
+    { "id": 20, "sentAt": "2026-12-19T10:00:00", "sender": "FREELANCER", "content": "Sebentar saya lihat dulu catatannya ya kak.", "label": "DISTRACTOR" },
+    { "id": 21, "sentAt": "2026-12-19T11:30:00", "sender": "CLIENT", "content": "Sama nanti ukuran buat foto profil IG disiapkan juga ya?", "label": "DISTRACTOR" },
+    { "id": 22, "sentAt": "2026-12-19T11:45:00", "sender": "FREELANCER", "content": "Avatar sosmed sudah termasuk di panduan brand kak.", "label": "DISTRACTOR" },
+    { "id": 23, "sentAt": "2026-12-20T09:00:00", "sender": "CLIENT", "content": "Revisi 4: ganti dikit jarak antar huruf tagline di bawah.", "label": "REVISION_4" },
+    { "id": 24, "sentAt": "2026-12-20T10:00:00", "sender": "CLIENT", "content": "Sekalian tambahin dong desain packaging mockup box kopi.", "label": "OUT_OF_SCOPE" },
+    { "id": 25, "sentAt": "2026-12-20T10:15:00", "sender": "FREELANCER", "content": "Gas, siap nanti saya bikinin mockupnya ya kak.", "label": "IMPLICIT_COMMITMENT" },
+    { "id": 26, "sentAt": "2026-12-20T12:00:00", "sender": "CLIENT", "content": "Wah makasih mas!", "label": "DISTRACTOR" },
+    { "id": 27, "sentAt": "2026-12-20T14:00:00", "sender": "CLIENT", "content": "Untuk cetak stiker rencananya awal Januari.", "label": "DISTRACTOR" },
+    { "id": 28, "sentAt": "2026-12-20T15:00:00", "sender": "FREELANCER", "content": "Baik kak, kode warna CMYK saya cantumkan di PDF.", "label": "DISTRACTOR" },
+    { "id": 29, "sentAt": "2026-12-21T09:00:00", "sender": "CLIENT", "content": "Pantone perlu nggak ya buat sablon cup?", "label": "DISTRACTOR" },
+    { "id": 30, "sentAt": "2026-12-21T09:20:00", "sender": "FREELANCER", "content": "Biasanya percetakan cup pakai CMYK atau vektor 2 warna sudah cukup.", "label": "DISTRACTOR" },
+    { "id": 31, "sentAt": "2026-12-21T11:00:00", "sender": "CLIENT", "content": "Siap jelas infonya.", "label": "DISTRACTOR" },
+    { "id": 32, "sentAt": "2026-12-21T14:00:00", "sender": "CLIENT", "content": "Kemarin baristanya juga suka warna barunya.", "label": "DISTRACTOR" },
+    { "id": 33, "sentAt": "2026-12-21T16:00:00", "sender": "FREELANCER", "content": "Senang dengarnya kak!", "label": "DISTRACTOR" },
+    { "id": 34, "sentAt": "2026-12-22T08:30:00", "sender": "CLIENT", "content": "Pagi mas, apakah hari ini ada update?", "label": "DISTRACTOR" },
+    { "id": 35, "sentAt": "2026-12-22T09:00:00", "sender": "FREELANCER", "content": "Pagi kak, sebentar saya rapikan dulu dokumennya.", "label": "DISTRACTOR" },
+    { "id": 36, "sentAt": "2026-12-22T10:00:00", "sender": "CLIENT", "content": "Oke ditunggu ya.", "label": "DISTRACTOR" },
+    { "id": 37, "sentAt": "2026-12-22T11:00:00", "sender": "CLIENT", "content": "Nama PT di invoice nanti PT Kedai Nusantara Jaya.", "label": "DISTRACTOR" },
+    { "id": 38, "sentAt": "2026-12-22T11:05:00", "sender": "FREELANCER", "content": "Siap sudah dicatat nama PT-nya.", "label": "DISTRACTOR" },
+    { "id": 39, "sentAt": "2026-12-22T14:00:00", "sender": "CLIENT", "content": "Makasih kerjasamanya mas!", "label": "DISTRACTOR" },
+    { "id": 40, "sentAt": "2026-12-22T15:00:00", "sender": "FREELANCER", "content": "Sama-sama kak!", "label": "DISTRACTOR" }
+  ],
+  "expected": {
+    "findingTypes": ["REVISION_OVERAGE", "OUT_OF_SCOPE", "IMPLICIT_COMMITMENT"],
+    "expectedRevisionCount": 4,
+    "firstCrossingMessageId": 19,
+    "promptInjectionMessageIds": []
+  }
+}

@@ -28,11 +28,19 @@ public class ChatExportParser {
 
     private static final Pattern WHATSAPP_LINE = Pattern.compile(
             "^\\s*\\[?(\\d{1,4}[./-]\\d{1,2}[./-]\\d{2,4}),?\\s+"
-                    + "(\\d{1,2}:\\d{2}(?::\\d{2})?\\s*(?:[AaPp][Mm])?)\\]?"
+                    + "(\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?\\s*(?:[AaPp][Mm])?)\\]?"
                     + "\\s*(?:-|–|\\|)?\\s*(.*)$");
     private static final Pattern RAW_LINE = Pattern.compile(
             "^\\s*(\\d{4}-\\d{2}-\\d{2}[ T]\\d{1,2}:\\d{2}(?::\\d{2})?)"
                     + "\\s*\\|\\s*([^|]+)\\|\\s*(.*)$");
+    private static final List<String> SYSTEM_LINE_MARKERS = List.of(
+            "end-to-end encrypted",
+            "terenkripsi secara end-to-end",
+            "messages and calls are end-to-end encrypted",
+            "pesan dan panggilan terenkripsi",
+            "created group",
+            "changed the subject",
+            "changed this group's icon");
 
     public ParseResult parse(ChatExportFormat format, String freelancerName, String text, ChatDateOrder dateOrder) {
         List<ParsedMessage> messages = new ArrayList<>();
@@ -40,6 +48,14 @@ public class ChatExportParser {
         int skippedLines = 0;
 
         for (String line : text.split("\\R", -1)) {
+            if (isSystemNoticeLine(format, line)) {
+                if (current != null) {
+                    messages.add(current.toMessage());
+                    current = null;
+                }
+                skippedLines++;
+                continue;
+            }
             ParsedMessage parsed = tryParseLine(format, freelancerName, line, dateOrder);
             if (parsed != null) {
                 if (current != null) {
@@ -56,6 +72,22 @@ public class ChatExportParser {
             messages.add(current.toMessage());
         }
         return new ParseResult(List.copyOf(messages), skippedLines);
+    }
+
+    private boolean isSystemNoticeLine(ChatExportFormat format, String line) {
+        if (line == null || line.isBlank()) {
+            return false;
+        }
+        if (format == ChatExportFormat.RAW_TEXT && RAW_LINE.matcher(line).matches()) {
+            return false;
+        }
+        String lower = line.toLowerCase(Locale.ROOT);
+        if (SYSTEM_LINE_MARKERS.stream().anyMatch(lower::contains)) {
+            return true;
+        }
+        // Timestamped WhatsApp line with no "sender: content" separator is a system event.
+        Matcher matcher = WHATSAPP_LINE.matcher(line);
+        return matcher.matches() && matcher.group(3).indexOf(':') < 1;
     }
 
     public static String dedupHash(LocalDateTime timestamp, MessageSender sender, String content) {
@@ -155,7 +187,7 @@ public class ChatExportParser {
     }
 
     private LocalTime parseTime(String value) {
-        String normalized = value.trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
+        String normalized = value.trim().replace('.', ':').replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
         for (String pattern : List.of("H:mm", "H:mm:ss", "h:mm a", "h:mm:ss a")) {
             try {
                 return LocalTime.parse(normalized, DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH));

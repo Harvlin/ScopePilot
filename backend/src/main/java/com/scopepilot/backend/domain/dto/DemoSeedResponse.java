@@ -7,6 +7,7 @@ public record DemoSeedResponse(
         ProjectResponse project,
         List<RateCardItemResponse> rateCard,
         List<AgreementItemResponse> agreementItems,
-        List<PaymentMilestoneResponse> paymentMilestones
+        List<PaymentMilestoneResponse> paymentMilestones,
+        String disclaimer
 ) {
 }

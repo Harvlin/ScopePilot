@@ -1,5 +1,6 @@
 package com.scopepilot.backend.controllers;
 
+import com.scopepilot.backend.domain.dto.AgentRunExportResponse;
 import com.scopepilot.backend.domain.dto.AgentRunResponse;
 import com.scopepilot.backend.domain.dto.AgentRunResumeRequest;
 import com.scopepilot.backend.domain.dto.AgentRunStartRequest;
@@ -67,6 +68,11 @@ public class AgentRunController {
         var resumed = agentRunService.prepareResume(runId, request);
         agentRunLauncher.resume(runId, resumed.run().projectId(), resumed.originalRequest(), request);
         return ResponseEntity.accepted().body(resumed.run());
+    }
+
+    @GetMapping("/api/v1/runs/{runId}/export")
+    public AgentRunExportResponse exportRun(@PathVariable UUID runId) {
+        return agentRunService.exportRun(runId);
     }
 
     private int resolveAfterSequence(Integer afterSequence, String lastEventId) {

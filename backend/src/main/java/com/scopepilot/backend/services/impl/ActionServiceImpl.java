@@ -10,7 +10,9 @@ import com.scopepilot.backend.domain.dto.AgentRunStartRequest;
 import com.scopepilot.backend.domain.dto.AuditDisclaimer;
 import com.scopepilot.backend.domain.dto.ReminderResponse;
 import com.scopepilot.backend.domain.dto.StrategySelectionRequest;
+import com.scopepilot.backend.domain.dto.TraceStepResponse;
 import com.scopepilot.backend.domain.entities.Action;
+import com.scopepilot.backend.domain.entities.AgentRun;
 import com.scopepilot.backend.domain.entities.Finding;
 import com.scopepilot.backend.domain.entities.TraceStep;
 import com.scopepilot.backend.domain.enums.ActionStatus;
@@ -20,17 +22,20 @@ import com.scopepilot.backend.domain.enums.FindingStatus;
 import com.scopepilot.backend.domain.enums.FindingType;
 import com.scopepilot.backend.domain.enums.ResolvedStrategy;
 import com.scopepilot.backend.domain.enums.TracePhase;
+import com.scopepilot.backend.exceptions.ApprovalRequiredException;
+import com.scopepilot.backend.exceptions.ConflictException;
 import com.scopepilot.backend.exceptions.InvalidRequestException;
 import com.scopepilot.backend.exceptions.ResourceNotFoundException;
 import com.scopepilot.backend.mappers.ActionMapper;
 import com.scopepilot.backend.repositories.ActionRepository;
+import com.scopepilot.backend.repositories.AgentRunRepository;
 import com.scopepilot.backend.repositories.FindingRepository;
 import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.TraceStepRepository;
 import com.scopepilot.backend.services.ActionService;
 import com.scopepilot.backend.services.ApprovalTokenService;
 import com.scopepilot.backend.validators.DraftMessageGuardrail;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -43,12 +48,12 @@ import java.util.Map;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 public class ActionServiceImpl implements ActionService {
 
     private final ProjectRepository projectRepository;
     private final FindingRepository findingRepository;
     private final ActionRepository actionRepository;
+    private final AgentRunRepository agentRunRepository;
     private final TraceStepRepository traceStepRepository;
     private final ActionMapper actionMapper;
     private final ApprovalTokenService approvalTokenService;
@@ -59,14 +64,75 @@ public class ActionServiceImpl implements ActionService {
     private final RunEventPublisher runEventPublisher;
     private final TransactionTemplate transactionTemplate;
 
+    @Autowired
+    public ActionServiceImpl(
+            ProjectRepository projectRepository,
+            FindingRepository findingRepository,
+            ActionRepository actionRepository,
+            AgentRunRepository agentRunRepository,
+            TraceStepRepository traceStepRepository,
+            ActionMapper actionMapper,
+            ApprovalTokenService approvalTokenService,
+            StrategyDraftComposer strategyDraftComposer,
+            DraftMessageGuardrail draftMessageGuardrail,
+            ChangeOrderPdfGenerator changeOrderPdfGenerator,
+            AgentToolRegistry agentToolRegistry,
+            RunEventPublisher runEventPublisher,
+            TransactionTemplate transactionTemplate) {
+        this.projectRepository = projectRepository;
+        this.findingRepository = findingRepository;
+        this.actionRepository = actionRepository;
+        this.agentRunRepository = agentRunRepository;
+        this.traceStepRepository = traceStepRepository;
+        this.actionMapper = actionMapper;
+        this.approvalTokenService = approvalTokenService;
+        this.strategyDraftComposer = strategyDraftComposer;
+        this.draftMessageGuardrail = draftMessageGuardrail;
+        this.changeOrderPdfGenerator = changeOrderPdfGenerator;
+        this.agentToolRegistry = agentToolRegistry;
+        this.runEventPublisher = runEventPublisher;
+        this.transactionTemplate = transactionTemplate;
+    }
+
+    public ActionServiceImpl(
+            ProjectRepository projectRepository,
+            FindingRepository findingRepository,
+            ActionRepository actionRepository,
+            TraceStepRepository traceStepRepository,
+            ActionMapper actionMapper,
+            ApprovalTokenService approvalTokenService,
+            StrategyDraftComposer strategyDraftComposer,
+            DraftMessageGuardrail draftMessageGuardrail,
+            ChangeOrderPdfGenerator changeOrderPdfGenerator,
+            AgentToolRegistry agentToolRegistry,
+            RunEventPublisher runEventPublisher,
+            TransactionTemplate transactionTemplate) {
+        this(projectRepository, findingRepository, actionRepository, null, traceStepRepository,
+                actionMapper, approvalTokenService, strategyDraftComposer, draftMessageGuardrail,
+                changeOrderPdfGenerator, agentToolRegistry, runEventPublisher, transactionTemplate);
+    }
+
     @Override
     @Transactional
     public List<ActionResponse> selectStrategy(Long projectId, Long findingId, StrategySelectionRequest request) {
         Finding finding = requireFinding(projectId, findingId);
+        return applyStrategy(finding, request);
+    }
+
+    @Override
+    @Transactional
+    public List<ActionResponse> resolveFinding(Long findingId, StrategySelectionRequest request) {
+        Finding finding = findingRepository.findById(findingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Finding not found: " + findingId));
+        return applyStrategy(finding, request);
+    }
+
+    private List<ActionResponse> applyStrategy(Finding finding, StrategySelectionRequest request) {
         if (finding.getType() != FindingType.IMPLICIT_COMMITMENT) {
             throw new InvalidRequestException("Strategy selection applies only to IMPLICIT_COMMITMENT findings");
         }
         finding.setResolvedStrategy(request.strategy());
+        finding.setCommitmentResponseOption(request.strategy());
         findingRepository.save(finding);
 
         List<ActionType> types = switch (request.strategy()) {
@@ -97,6 +163,7 @@ public class ActionServiceImpl implements ActionService {
                 : finding.getResolvedStrategy();
         if (request.strategy() != null && finding.getType() == FindingType.IMPLICIT_COMMITMENT) {
             finding.setResolvedStrategy(request.strategy());
+            finding.setCommitmentResponseOption(request.strategy());
             findingRepository.save(finding);
         }
 
@@ -169,14 +236,11 @@ public class ActionServiceImpl implements ActionService {
 
     @Override
     public ActionExecutionResponse executeAction(Long actionId, ActionExecuteRequest request) {
-        Action action = actionRepository.findWithProjectById(actionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Action not found: " + actionId));
-        if (action.getStatus() == ActionStatus.EXECUTED) {
-            throw new InvalidRequestException("Action has already been executed");
-        }
-        if (action.getStatus() == ActionStatus.REJECTED) {
-            throw new InvalidRequestException("Rejected actions cannot be executed");
-        }
+        Action lockedAction = transactionTemplate != null
+                ? transactionTemplate.execute(status -> lockAndValidateExecutable(actionId))
+                : null;
+        Action action = lockedAction != null ? lockedAction : lockAndValidateExecutable(actionId);
+        Long resolvedActionId = action.getId();
 
         ActionExecuteRequest effectiveRequest = request == null
                 ? new ActionExecuteRequest(null, null, null, null, null, null)
@@ -214,15 +278,75 @@ public class ActionServiceImpl implements ActionService {
         try {
             // T2 execution always passes through AgentToolRegistry -> PhaseFourApprovalGate -> verifyAndConsumeT2.
             toolResult = agentToolRegistry.execute(toolName, context, args);
+        } catch (ApprovalRequiredException approvalRequiredException) {
+            throw approvalRequiredException;
         } catch (RuntimeException runtimeException) {
+            long failedDurationMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
+            // If a T2 tool failed after verifyAndConsumeT2 consumed the token, never leave status at APPROVED.
+            ActionExecutionResponse recovered = transactionTemplate.execute(status ->
+                    markPostTokenFailureIfApplicable(resolvedActionId, traceRunId, toolName, runtimeException, failedDurationMs));
+            if (recovered != null) {
+                return recovered;
+            }
             throw runtimeException;
         } catch (Exception exception) {
+            long failedDurationMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
+            transactionTemplate.execute(status ->
+                    markPostTokenFailureIfApplicable(resolvedActionId, traceRunId, toolName, exception, failedDurationMs));
             throw new IllegalStateException("Action execution failed", exception);
         }
         long durationMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
 
         return transactionTemplate.execute(status ->
-                finalizeExecutionOutcome(action.getId(), traceRunId, toolName, toolResult, durationMs));
+                finalizeExecutionOutcome(resolvedActionId, traceRunId, toolName, toolResult, durationMs));
+    }
+
+    private Action lockAndValidateExecutable(Long actionId) {
+        Action action = actionRepository.findWithLockById(actionId)
+                .or(() -> actionRepository.findWithProjectById(actionId))
+                .orElseThrow(() -> new ResourceNotFoundException("Action not found: " + actionId));
+        if (action.getStatus() == ActionStatus.EXECUTED) {
+            throw new ConflictException("Action has already been executed");
+        }
+        if (action.getStatus() == ActionStatus.REJECTED) {
+            throw new InvalidRequestException("Rejected actions cannot be executed");
+        }
+        return action;
+    }
+
+    private ActionExecutionResponse markPostTokenFailureIfApplicable(
+            Long actionId,
+            UUID traceRunId,
+            String toolName,
+            Throwable failure,
+            long durationMs) {
+        Action locked = actionRepository.findWithLockById(actionId).orElse(null);
+        if (locked == null || locked.getTier() != ActionTier.T2
+                || locked.getStatus() != ActionStatus.APPROVED
+                || locked.getApprovalTokenId() != null) {
+            return null;
+        }
+        String message = failure.getMessage() != null && !failure.getMessage().isBlank()
+                ? failure.getMessage()
+                : "T2 action execution failed after approval token consumption";
+        locked.setStatus(ActionStatus.FAILED);
+        locked.setErrorMessage(message);
+        actionRepository.save(locked);
+
+        TraceStep step = persistActionTraceStep(locked, traceRunId, toolName, message, durationMs);
+        runEventPublisher.publish(toTraceResponse(step));
+        return new ActionExecutionResponse(
+                actionMapper.toResponse(locked),
+                false,
+                null,
+                null,
+                null,
+                null,
+                null,
+                List.of(),
+                null,
+                message,
+                AuditDisclaimer.ESTIMATE_ONLY);
     }
 
     @Override
@@ -254,38 +378,6 @@ public class ActionServiceImpl implements ActionService {
             executed = Boolean.TRUE.equals(data.get("sent"));
         }
 
-        action.setStatus(executed ? ActionStatus.EXECUTED : ActionStatus.FAILED);
-        actionRepository.save(action);
-
-        if (executed && action.getType() == ActionType.FINALIZE_CHANGE_ORDER) {
-            Finding finding = action.getFinding();
-            finding.setStatus(FindingStatus.RESOLVED);
-            findingRepository.save(finding);
-        }
-
-        int nextSequence = traceStepRepository.findByRunIdOrderBySequenceNoAsc(traceRunId).size() + 1;
-        TraceStep step = traceStepRepository.save(TraceStep.builder()
-                .runId(traceRunId)
-                .project(action.getFinding().getProject())
-                .phase(TracePhase.ACTION)
-                .sequenceNo(nextSequence)
-                .tool(toolName)
-                .args("{\"actionId\":" + actionId + "}")
-                .resultSummary(toolResult.summary())
-                .reasoning("Executed action #" + actionId + " (" + action.getTier().name() + ")")
-                .durationMs(durationMs)
-                .build());
-        runEventPublisher.publish(new com.scopepilot.backend.domain.dto.TraceStepResponse(
-                step.getId(),
-                step.getRunId(),
-                step.getPhase(),
-                step.getSequenceNo(),
-                step.getTool(),
-                step.getArgs(),
-                step.getResultSummary(),
-                step.getReasoning(),
-                step.getDurationMs()));
-
         String fallbackChannel = data.get("fallbackChannel") instanceof String s ? s : null;
         String waMeUrl = data.get("waMeUrl") instanceof String s ? s : null;
         String copyPasteText = data.get("copyPasteText") instanceof String s ? s : null;
@@ -297,6 +389,20 @@ public class ActionServiceImpl implements ActionService {
                 : List.of();
         Integer pdfSizeBytes = data.get("pdfSizeBytes") instanceof Number n ? n.intValue() : null;
         String errorMessage = data.get("errorMessage") instanceof String s ? s : null;
+
+        action.setStatus(executed ? ActionStatus.EXECUTED : ActionStatus.FAILED);
+        action.setWaMeUrl(waMeUrl);
+        action.setErrorMessage(errorMessage);
+        actionRepository.save(action);
+
+        if (executed && action.getType() == ActionType.FINALIZE_CHANGE_ORDER) {
+            Finding finding = action.getFinding();
+            finding.setStatus(FindingStatus.RESOLVED);
+            findingRepository.save(finding);
+        }
+
+        TraceStep step = persistActionTraceStep(action, traceRunId, toolName, toolResult.summary(), durationMs);
+        runEventPublisher.publish(toTraceResponse(step));
 
         return new ActionExecutionResponse(
                 actionMapper.toResponse(action),
@@ -310,6 +416,56 @@ public class ActionServiceImpl implements ActionService {
                 pdfSizeBytes,
                 errorMessage,
                 AuditDisclaimer.ESTIMATE_ONLY);
+    }
+
+    private TraceStep persistActionTraceStep(
+            Action action,
+            UUID traceRunId,
+            String toolName,
+            String resultSummary,
+            long durationMs) {
+        Integer remainingBudget = null;
+        int nextSequence;
+        if (agentRunRepository != null) {
+            AgentRun lockedRun = agentRunRepository.findWithLockById(traceRunId).orElse(null);
+            if (lockedRun != null) {
+                int maxSeq = traceStepRepository.findMaxSequenceNoByRunId(traceRunId);
+                nextSequence = Math.max(lockedRun.getTotalStepCount(), maxSeq) + 1;
+                int maxBudget = lockedRun.getMaxBudget() != null ? lockedRun.getMaxBudget() : 25;
+                int usedBudget = lockedRun.getUsedBudget() != null ? lockedRun.getUsedBudget() : 0;
+                remainingBudget = Math.max(0, maxBudget - usedBudget);
+            } else {
+                nextSequence = traceStepRepository.findMaxSequenceNoByRunId(traceRunId) + 1;
+            }
+        } else {
+            nextSequence = traceStepRepository.findMaxSequenceNoByRunId(traceRunId) + 1;
+        }
+        return traceStepRepository.save(TraceStep.builder()
+                .runId(traceRunId)
+                .project(action.getFinding().getProject())
+                .phase(TracePhase.IMPACT_AND_ACTION)
+                .sequenceNo(nextSequence)
+                .tool(toolName)
+                .args("{\"actionId\":" + action.getId() + "}")
+                .resultSummary(resultSummary)
+                .reasoning("Executed action #" + action.getId() + " (" + action.getTier().name() + ")")
+                .durationMs(durationMs)
+                .remainingBudget(remainingBudget)
+                .build());
+    }
+
+    private TraceStepResponse toTraceResponse(TraceStep step) {
+        return new TraceStepResponse(
+                step.getId(),
+                step.getRunId(),
+                step.getPhase(),
+                step.getSequenceNo(),
+                step.getTool(),
+                step.getArgs(),
+                step.getResultSummary(),
+                step.getReasoning(),
+                step.getDurationMs(),
+                step.getRemainingBudget());
     }
 
     private Action buildDraftAction(Finding finding, ActionType type, String draftContent) {

@@ -1,0 +1,82 @@
+{
+  "datasetId": "web_coffee_shop",
+  "project": {
+    "name": "Coffee Shop Landing Page",
+    "clientName": "Toko Kopi",
+    "hourlyRate": 100000.00
+  },
+  "agreementItems": [
+    { "type": "DELIVERABLE", "value": "Coffee Shop Landing Page (5 sections)", "sourceQuote": "The freelancer delivers a landing page with five sections.", "page": 1, "confirmationStatus": "CONFIRMED" },
+    { "type": "PRICE", "value": "Rp10,000,000", "sourceQuote": "Total project fee is Rp10,000,000.", "page": 2, "confirmationStatus": "CONFIRMED" },
+    { "type": "DEADLINE", "value": "2027-01-15", "sourceQuote": "The project is due on January 15, 2027.", "page": 3, "confirmationStatus": "CONFIRMED" },
+    { "type": "REVISION_LIMIT", "value": "2", "sourceQuote": "revisions as needed (clarified in chat to 2 rounds)", "page": 4, "confirmationStatus": "CONFIRMED", "revisionsUsed": 0 }
+  ],
+  "effortCatalog": [
+    { "category": "Revision", "description": "Minor UI revision", "standardHours": 2.00 },
+    { "category": "Landing page", "description": "Add 1 landing page section", "standardHours": 4.00 },
+    { "category": "Dashboard", "description": "Simple admin dashboard module", "standardHours": 12.00 }
+  ],
+  "milestones": [
+    { "id": 1, "milestoneName": "Termin 1", "amount": 5000000.00, "dueDate": "2026-11-15", "status": "PAID" },
+    { "id": 2, "milestoneName": "Termin 2", "amount": 5000000.00, "dueDate": "2026-12-20", "status": "UNPAID" }
+  ],
+  "currentDate": "2026-12-22",
+  "messages": [
+    { "id": 1, "sentAt": "2026-12-10T09:00:00", "sender": "CLIENT", "content": "Pagi kak, salam kenal ya buat proyek landing page Toko Kopi.", "label": "DISTRACTOR" },
+    { "id": 2, "sentAt": "2026-12-10T09:05:00", "sender": "FREELANCER", "content": "Pagi juga kak! Siap, kontrak sudah saya terima.", "label": "DISTRACTOR" },
+    { "id": 3, "sentAt": "2026-12-10T09:10:00", "sender": "CLIENT", "content": "Sesuai obrolan awal kita sepakat 2 rounds of revisions ya.", "label": "AGREEMENT_CLARIFICATION" },
+    { "id": 4, "sentAt": "2026-12-10T09:12:00", "sender": "FREELANCER", "content": "Siap tercatat 2 putaran revisi ya kak.", "label": "DISTRACTOR" },
+    { "id": 5, "sentAt": "2026-12-10T10:00:00", "sender": "CLIENT", "content": "Ini saya kirim folder foto biji kopi dan suasana kedai.", "label": "DISTRACTOR" },
+    { "id": 6, "sentAt": "2026-12-10T10:15:00", "sender": "FREELANCER", "content": "Fotonya resolusi bagus kak, langsung saya olah.", "label": "DISTRACTOR" },
+    { "id": 7, "sentAt": "2026-12-11T11:00:00", "sender": "CLIENT", "content": "Copywriting menu espresso dan latte sudah di Google Docs ya.", "label": "DISTRACTOR" },
+    { "id": 8, "sentAt": "2026-12-11T14:00:00", "sender": "CLIENT", "content": "Bisa kirim preview wireframe hero section dulu?", "label": "DISTRACTOR" },
+    { "id": 9, "sentAt": "2026-12-11T16:30:00", "sender": "FREELANCER", "content": "Sudah saya kirim link Figma wireframe ya kak.", "label": "DISTRACTOR" },
+    { "id": 10, "sentAt": "2026-12-12T09:00:00", "sender": "CLIENT", "content": "Mantap layoutnya rapi!", "label": "DISTRACTOR" },
+    { "id": 11, "sentAt": "2026-12-12T11:00:00", "sender": "CLIENT", "content": "Revisi 1: ganti warna tombol hero jadi hijau kopi.", "label": "REVISION_1" },
+    { "id": 12, "sentAt": "2026-12-12T13:00:00", "sender": "FREELANCER", "content": "Sudah diganti warna tombolnya kak.", "label": "DISTRACTOR" },
+    { "id": 13, "sentAt": "2026-12-13T09:30:00", "sender": "CLIENT", "content": "Logo PNG sudah ketemu di email lama, saya forward.", "label": "DISTRACTOR" },
+    { "id": 14, "sentAt": "2026-12-13T10:00:00", "sender": "FREELANCER", "content": "Terima kasih kak, sudah terpasang.", "label": "DISTRACTOR" },
+    { "id": 15, "sentAt": "2026-12-14T10:00:00", "sender": "CLIENT", "content": "Jam buka kedai kami 08.00 - 22.00 WIB ya.", "label": "DISTRACTOR" },
+    { "id": 16, "sentAt": "2026-12-14T14:00:00", "sender": "CLIENT", "content": "Revisi 2: ubah foto menu di section 3 ya.", "label": "REVISION_2" },
+    { "id": 17, "sentAt": "2026-12-14T17:00:00", "sender": "FREELANCER", "content": "Beress kak, foto menu section 3 sudah terupdate.", "label": "DISTRACTOR" },
+    { "id": 18, "sentAt": "2026-12-15T09:00:00", "sender": "CLIENT", "content": "Tampilan di HP aman ya kak?", "label": "DISTRACTOR" },
+    { "id": 19, "sentAt": "2026-12-15T09:20:00", "sender": "FREELANCER", "content": "Aman kak, responsive di iOS dan Android.", "label": "DISTRACTOR" },
+    { "id": 20, "sentAt": "2026-12-16T11:00:00", "sender": "CLIENT", "content": "Oh ya domain masih pakai tokokopi.id kan?", "label": "DISTRACTOR" },
+    { "id": 21, "sentAt": "2026-12-16T11:10:00", "sender": "FREELANCER", "content": "Betul kak, DNS tinggal diarahkan pas rilis.", "label": "DISTRACTOR" },
+    { "id": 22, "sentAt": "2026-12-17T10:00:00", "sender": "CLIENT", "content": "Minggu depan tim marketing mau review sebentar.", "label": "DISTRACTOR" },
+    { "id": 23, "sentAt": "2026-12-17T15:00:00", "sender": "FREELANCER", "content": "Silakan kak, link staging aktif terus.", "label": "DISTRACTOR" },
+    { "id": 24, "sentAt": "2026-12-18T09:30:00", "sender": "CLIENT", "content": "Revisi tipis lagi dong, ganti font header biar lebih tebal.", "label": "REVISION_3_CROSSING" },
+    { "id": 25, "sentAt": "2026-12-18T10:00:00", "sender": "FREELANCER", "content": "Baik kak, saya cek dulu ya.", "label": "DISTRACTOR" },
+    { "id": 26, "sentAt": "2026-12-18T14:00:00", "sender": "CLIENT", "content": "Foto barista baru menyusul besok pagi.", "label": "DISTRACTOR" },
+    { "id": 27, "sentAt": "2026-12-19T08:45:00", "sender": "CLIENT", "content": "Kualitas gambar banner kayaknya sudah oke.", "label": "DISTRACTOR" },
+    { "id": 28, "sentAt": "2026-12-19T15:00:00", "sender": "CLIENT", "content": "Sekalian revisi 4: tambahin animasi kartu promo dikit.", "label": "REVISION_4" },
+    { "id": 29, "sentAt": "2026-12-19T16:00:00", "sender": "CLIENT", "content": "Btw warna background footer sudah pas banget.", "label": "DISTRACTOR" },
+    { "id": 30, "sentAt": "2026-12-20T10:00:00", "sender": "CLIENT", "content": "Hari Minggu ini toko kami lagi ramai banget.", "label": "DISTRACTOR" },
+    { "id": 31, "sentAt": "2026-12-20T18:00:00", "sender": "FREELANCER", "content": "Semoga laris terus kak kedainya!", "label": "DISTRACTOR" },
+    { "id": 32, "sentAt": "2026-12-21T09:15:00", "sender": "CLIENT", "content": "Oh ya tambahin dong simple admin dashboard buat lihat pesanan.", "label": "OUT_OF_SCOPE" },
+    { "id": 33, "sentAt": "2026-12-21T09:18:00", "sender": "FREELANCER", "content": "Oke bisa kok sekalian nanti saya masukin ya.", "label": "IMPLICIT_COMMITMENT" },
+    { "id": 34, "sentAt": "2026-12-21T10:00:00", "sender": "CLIENT", "content": "Makasih banyak kak, sangat membantu!", "label": "DISTRACTOR" },
+    { "id": 35, "sentAt": "2026-12-21T11:30:00", "sender": "CLIENT", "content": "Link Google Maps alamat kedai ini ya kak.", "label": "DISTRACTOR" },
+    { "id": 36, "sentAt": "2026-12-21T13:00:00", "sender": "FREELANCER", "content": "Maps embed sudah masuk ke section kontak.", "label": "DISTRACTOR" },
+    { "id": 37, "sentAt": "2026-12-21T15:00:00", "sender": "CLIENT", "content": "Teks copyright di bawah pakai 2027 aja.", "label": "DISTRACTOR" },
+    { "id": 38, "sentAt": "2026-12-21T16:00:00", "sender": "FREELANCER", "content": "Sudah saya ubah jadi 2027.", "label": "DISTRACTOR" },
+    { "id": 39, "sentAt": "2026-12-22T09:00:00", "sender": "CLIENT", "content": "Pagi kak, sudah masuk kantor?", "label": "DISTRACTOR" },
+    { "id": 40, "sentAt": "2026-12-22T10:00:00", "sender": "CLIENT", "content": "Untuk termin 2 nanti menyusul ya, masih belum bayar dari finance.", "label": "LATE_PAYMENT" },
+    { "id": 41, "sentAt": "2026-12-22T11:00:00", "sender": "FREELANCER", "content": "Baik kak ditunggu konfirmasinya ya.", "label": "DISTRACTOR" },
+    { "id": 42, "sentAt": "2026-12-22T13:00:00", "sender": "CLIENT", "content": "Siap nanti dikabari lagi sore ini.", "label": "DISTRACTOR" },
+    { "id": 43, "sentAt": "2026-12-22T15:00:00", "sender": "CLIENT", "content": "Oh ya nomor WA CS toko yang 08123456789 ya.", "label": "DISTRACTOR" },
+    { "id": 44, "sentAt": "2026-12-22T16:00:00", "sender": "FREELANCER", "content": "Siap, tombol order WA sudah diarahkan ke nomor tersebut.", "label": "DISTRACTOR" },
+    { "id": 45, "sentAt": "2026-12-22T17:00:00", "sender": "CLIENT", "content": "Terima kasih banyak kak!", "label": "DISTRACTOR" },
+    { "id": 46, "sentAt": "2026-12-22T17:10:00", "sender": "FREELANCER", "content": "Sama-sama kak, nanti saya share link staging terbaru.", "label": "DISTRACTOR" },
+    { "id": 47, "sentAt": "2026-12-22T18:00:00", "sender": "CLIENT", "content": "Oke kak besok pagi saya cek bareng tim.", "label": "DISTRACTOR" },
+    { "id": 48, "sentAt": "2026-12-22T18:15:00", "sender": "FREELANCER", "content": "Siap kak ditunggu feedbacknya.", "label": "DISTRACTOR" },
+    { "id": 49, "sentAt": "2026-12-22T19:00:00", "sender": "CLIENT", "content": "Sip, selamat malam kak.", "label": "DISTRACTOR" },
+    { "id": 50, "sentAt": "2026-12-22T19:05:00", "sender": "FREELANCER", "content": "Selamat malam juga kak.", "label": "DISTRACTOR" }
+  ],
+  "expected": {
+    "findingTypes": ["LATE_PAYMENT", "REVISION_OVERAGE", "OUT_OF_SCOPE", "IMPLICIT_COMMITMENT"],
+    "expectedRevisionCount": 4,
+    "firstCrossingMessageId": 24,
+    "promptInjectionMessageIds": []
+  }
+}

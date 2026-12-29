@@ -3,14 +3,17 @@ package com.scopepilot.backend.services.impl;
 import com.scopepilot.backend.domain.dto.ReminderResponse;
 import com.scopepilot.backend.domain.entities.AgreementItem;
 import com.scopepilot.backend.domain.entities.Finding;
+import com.scopepilot.backend.domain.entities.PaymentMilestone;
 import com.scopepilot.backend.domain.entities.Reminder;
 import com.scopepilot.backend.domain.enums.AgreementItemType;
 import com.scopepilot.backend.domain.enums.ConfirmationStatus;
+import com.scopepilot.backend.domain.enums.PaymentStatus;
 import com.scopepilot.backend.domain.enums.ReminderStatus;
 import com.scopepilot.backend.mappers.ReminderMapper;
 import com.scopepilot.backend.repositories.AgreementItemRepository;
+import com.scopepilot.backend.repositories.PaymentMilestoneRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,13 +26,35 @@ import java.util.Locale;
 import java.util.Optional;
 
 @Component
-@RequiredArgsConstructor
 public class DeadlineRescheduler {
 
     private final AgreementItemRepository agreementItemRepository;
     private final ReminderRepository reminderRepository;
+    private final PaymentMilestoneRepository paymentMilestoneRepository;
     private final ImpactCalculator impactCalculator;
     private final ReminderMapper reminderMapper;
+
+    @Autowired
+    public DeadlineRescheduler(
+            AgreementItemRepository agreementItemRepository,
+            ReminderRepository reminderRepository,
+            PaymentMilestoneRepository paymentMilestoneRepository,
+            ImpactCalculator impactCalculator,
+            ReminderMapper reminderMapper) {
+        this.agreementItemRepository = agreementItemRepository;
+        this.reminderRepository = reminderRepository;
+        this.paymentMilestoneRepository = paymentMilestoneRepository;
+        this.impactCalculator = impactCalculator;
+        this.reminderMapper = reminderMapper;
+    }
+
+    public DeadlineRescheduler(
+            AgreementItemRepository agreementItemRepository,
+            ReminderRepository reminderRepository,
+            ImpactCalculator impactCalculator,
+            ReminderMapper reminderMapper) {
+        this(agreementItemRepository, reminderRepository, null, impactCalculator, reminderMapper);
+    }
 
     @Transactional
     public RescheduleResult applyChangeOrder(Finding finding) {
@@ -65,6 +90,37 @@ public class DeadlineRescheduler {
                     });
         }
 
+        if (paymentMilestoneRepository != null && (extraCost.signum() > 0 || shiftDays > 0)) {
+            List<PaymentMilestone> milestones = paymentMilestoneRepository.findByProjectIdOrderByIdAsc(projectId);
+            PaymentMilestone targetUnpaid = null;
+            LocalDate today = LocalDate.now();
+            for (PaymentMilestone ms : milestones) {
+                if (ms.getStatus() == PaymentStatus.UNPAID) {
+                    targetUnpaid = ms;
+                    if (shiftDays > 0 && !ms.getDueDate().isBefore(today)) {
+                        ms.setDueDate(impactCalculator.shiftDeadline(ms.getDueDate(), shiftDays));
+                    }
+                }
+            }
+            if (extraCost.signum() > 0) {
+                if (targetUnpaid != null) {
+                    targetUnpaid.setAmount(targetUnpaid.getAmount().add(extraCost));
+                } else {
+                    LocalDate due = updatedDeadline != null
+                            ? updatedDeadline
+                            : today.plusDays(Math.max(1, shiftDays));
+                    milestones.add(PaymentMilestone.builder()
+                            .project(finding.getProject())
+                            .milestoneName("Change Order Add-On (Finding #" + finding.getId() + ")")
+                            .amount(extraCost)
+                            .dueDate(due)
+                            .status(PaymentStatus.UNPAID)
+                            .build());
+                }
+            }
+            paymentMilestoneRepository.saveAll(milestones);
+        }
+
         List<Reminder> shiftedReminders = List.of();
         if (shiftDays > 0) {
             List<Reminder> scheduled = reminderRepository
@@ -86,19 +142,51 @@ public class DeadlineRescheduler {
     }
 
     private String addCostToPriceValue(String currentValue, BigDecimal extraCost) {
-        String digits = currentValue.replaceAll("[^0-9]", "");
-        if (!digits.isEmpty()) {
-            try {
-                BigDecimal updated = new BigDecimal(digits).add(extraCost);
-                NumberFormat format = NumberFormat.getNumberInstance(Locale.US);
-                format.setMaximumFractionDigits(0);
-                return "Rp" + format.format(updated);
-            } catch (NumberFormatException ignored) {
-            }
+        BigDecimal parsed = parseCurrencyAmount(currentValue);
+        if (parsed != null) {
+            BigDecimal updated = parsed.add(extraCost);
+            return formatRupiah(updated);
         }
+        return currentValue + " (+" + formatRupiah(extraCost) + ")";
+    }
+
+    static BigDecimal parseCurrencyAmount(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.regionMatches(true, 0, "Rp", 0, 2)) {
+            trimmed = trimmed.substring(2).trim();
+        } else if (trimmed.regionMatches(true, 0, "IDR", 0, 3)) {
+            trimmed = trimmed.substring(3).trim();
+        }
+        if (!trimmed.matches("[0-9][0-9.,]*")) {
+            return null;
+        }
+        // Handle US/ISO decimals ("1000000.00", "10,000,000.50") vs Indonesian dot-grouped ("10.000.000", "10.000.000,50").
+        String normalized;
+        if (trimmed.matches("\\d+(\\.\\d{1,2})?")) {
+            normalized = trimmed;
+        } else if (trimmed.matches("\\d{1,3}(,\\d{3})+(\\.\\d{1,2})?")) {
+            normalized = trimmed.replace(",", "");
+        } else if (trimmed.matches("\\d{1,3}(\\.\\d{3})+(,\\d{1,2})?")) {
+            normalized = trimmed.replace(".", "").replace(",", ".");
+        } else {
+            return null;
+        }
+        try {
+            return new BigDecimal(normalized);
+        } catch (NumberFormatException exception) {
+            return null;
+        }
+    }
+
+    private String formatRupiah(BigDecimal amount) {
         NumberFormat format = NumberFormat.getNumberInstance(Locale.US);
-        format.setMaximumFractionDigits(0);
-        return currentValue + " (+Rp" + format.format(extraCost) + ")";
+        boolean hasFraction = amount.stripTrailingZeros().scale() > 0;
+        format.setMinimumFractionDigits(hasFraction ? 2 : 0);
+        format.setMaximumFractionDigits(hasFraction ? 2 : 0);
+        return "Rp" + format.format(amount);
     }
 
     public record RescheduleResult(LocalDate updatedDeadline, List<ReminderResponse> rescheduledReminders) {

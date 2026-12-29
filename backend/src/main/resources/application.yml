@@ -21,13 +21,23 @@ scopepilot:
   cors:
     allowed-origins: ${SCOPEPILOT_CORS_ORIGINS:http://localhost:3000}
   agent:
-    step-timeout-ms: ${SCOPEPILOT_AGENT_STEP_TIMEOUT_MS:5000}
+    step-timeout-ms: ${SCOPEPILOT_AGENT_STEP_TIMEOUT_MS:20000}
     work-hours-per-day: ${SCOPEPILOT_WORK_HOURS_PER_DAY:6}
+    max-budget: ${SCOPEPILOT_AGENT_MAX_BUDGET:25}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-2.5-flash}
+    enabled: ${GEMINI_ENABLED:true}
   approval:
     token-ttl-minutes: ${SCOPEPILOT_T2_TOKEN_TTL_MINUTES:10}
   email:
     sandbox-mode: ${SCOPEPILOT_EMAIL_SANDBOX:true}
     simulate-failures: ${SCOPEPILOT_EMAIL_SIMULATE_FAILURES:0}
+  pdf:
+    simulate-failures: ${SCOPEPILOT_PDF_SIMULATE_FAILURES:0}
+  rate-limit:
+    enabled: ${SCOPEPILOT_RATE_LIMIT_ENABLED:true}
+    requests-per-minute: ${SCOPEPILOT_RATE_LIMIT_PER_MINUTE:15}
 
 management:
   endpoints:
@@ -36,5 +46,6 @@ management:
         include: health,info
   endpoint:
     health:
+      show-details: never
       probes:
         enabled: true

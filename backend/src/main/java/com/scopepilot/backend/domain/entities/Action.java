@@ -65,4 +65,10 @@ public class Action {
 
     @Column(name = "approved_at")
     private LocalDateTime approvedAt;
+
+    @Column(name = "wa_me_url", columnDefinition = "TEXT")
+    private String waMeUrl;
+
+    @Column(name = "error_message", columnDefinition = "TEXT")
+    private String errorMessage;
 }

@@ -18,6 +18,9 @@ public record FindingResponse(
         BigDecimal estimatedCost,
         Integer deadlineShiftDays,
         ResolvedStrategy resolvedStrategy,
+        ResolvedStrategy commitmentResponseOption,
+        Long firstCrossingMessageId,
+        String evidenceMessageIds,
         FindingStatus status,
         String disclaimer
 ) {
