@@ -276,7 +276,7 @@ public class ActionServiceImpl implements ActionService {
         long startedAt = System.nanoTime();
         AgentToolResult toolResult;
         try {
-            // T2 execution always passes through AgentToolRegistry -> PhaseFourApprovalGate -> verifyAndConsumeT2.
+            // T2 execution always passes through AgentToolRegistry -> T2ApprovalTokenGate -> verifyAndConsumeT2.
             toolResult = agentToolRegistry.execute(toolName, context, args);
         } catch (ApprovalRequiredException approvalRequiredException) {
             throw approvalRequiredException;

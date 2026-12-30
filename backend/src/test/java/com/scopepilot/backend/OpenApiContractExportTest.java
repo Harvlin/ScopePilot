@@ -15,7 +15,7 @@ import com.scopepilot.backend.services.ActionService;
 import com.scopepilot.backend.services.AgentRunService;
 import com.scopepilot.backend.services.DemoSeedService;
 import com.scopepilot.backend.services.FindingService;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import com.scopepilot.backend.services.impl.AgentRunLauncher;
 import com.scopepilot.backend.services.impl.RunEventPublisher;
 import org.junit.jupiter.api.Test;
@@ -59,7 +59,7 @@ class OpenApiContractExportTest {
     private DemoSeedService demoSeedService;
 
     @MockitoBean
-    private PhaseTwoService phaseTwoService;
+    private ProjectIngestionService projectIngestionService;
 
     @MockitoBean
     private FindingService findingService;

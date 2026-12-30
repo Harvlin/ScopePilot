@@ -13,7 +13,7 @@ import com.scopepilot.backend.repositories.MessageRepository;
 import com.scopepilot.backend.repositories.PaymentMilestoneRepository;
 import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.services.impl.ChatExportParser;
-import com.scopepilot.backend.services.impl.PhaseTwoServiceImpl;
+import com.scopepilot.backend.services.impl.ProjectIngestionServiceImpl;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -28,7 +28,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class PhaseTwoChatImportTest {
+class ChatImportServiceTest {
 
     @Test
     void deduplicatesWithinSingleBatchAndAcrossReimports() {
@@ -48,7 +48,7 @@ class PhaseTwoChatImportTest {
             return msg;
         });
 
-        var service = new PhaseTwoServiceImpl(
+        var service = new ProjectIngestionServiceImpl(
                 projectRepo,
                 mock(AgreementItemRepository.class),
                 mock(PaymentMilestoneRepository.class),

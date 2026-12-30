@@ -4,7 +4,7 @@ import com.scopepilot.backend.domain.dto.EffortCatalogItemRequest;
 import com.scopepilot.backend.domain.dto.EffortCatalogItemResponse;
 import com.scopepilot.backend.domain.dto.ProjectCreateRequest;
 import com.scopepilot.backend.domain.dto.ProjectResponse;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,32 +25,32 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProjectController {
 
-    private final PhaseTwoService phaseTwoService;
+    private final ProjectIngestionService projectIngestionService;
 
     @GetMapping
     public List<ProjectResponse> listProjects() {
-        return phaseTwoService.listProjects();
+        return projectIngestionService.listProjects();
     }
 
     @GetMapping("/{id}")
     public ProjectResponse getProject(@PathVariable Long id) {
-        return phaseTwoService.getProject(id);
+        return projectIngestionService.getProject(id);
     }
 
     @PostMapping
     public ResponseEntity<ProjectResponse> createProject(@Valid @RequestBody ProjectCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(phaseTwoService.createProject(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(projectIngestionService.createProject(request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProject(@PathVariable Long id) {
-        phaseTwoService.deleteProject(id);
+        projectIngestionService.deleteProject(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{projectId}/effort-catalog")
     public List<EffortCatalogItemResponse> getEffortCatalog(@PathVariable Long projectId) {
-        return phaseTwoService.getEffortCatalog(projectId);
+        return projectIngestionService.getEffortCatalog(projectId);
     }
 
     @PostMapping("/{projectId}/effort-catalog")
@@ -58,7 +58,7 @@ public class ProjectController {
             @PathVariable Long projectId,
             @Valid @RequestBody EffortCatalogItemRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(phaseTwoService.createEffortCatalogItem(projectId, request));
+                .body(projectIngestionService.createEffortCatalogItem(projectId, request));
     }
 
     @PutMapping("/{projectId}/effort-catalog/{itemId}")
@@ -66,14 +66,14 @@ public class ProjectController {
             @PathVariable Long projectId,
             @PathVariable Long itemId,
             @Valid @RequestBody EffortCatalogItemRequest request) {
-        return phaseTwoService.updateEffortCatalogItem(projectId, itemId, request);
+        return projectIngestionService.updateEffortCatalogItem(projectId, itemId, request);
     }
 
     @DeleteMapping("/{projectId}/effort-catalog/{itemId}")
     public ResponseEntity<Void> deleteEffortCatalogItem(
             @PathVariable Long projectId,
             @PathVariable Long itemId) {
-        phaseTwoService.deleteEffortCatalogItem(projectId, itemId);
+        projectIngestionService.deleteEffortCatalogItem(projectId, itemId);
         return ResponseEntity.noContent().build();
     }
 }

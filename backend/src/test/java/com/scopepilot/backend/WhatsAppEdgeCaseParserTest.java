@@ -14,7 +14,7 @@ import com.scopepilot.backend.repositories.MessageRepository;
 import com.scopepilot.backend.repositories.PaymentMilestoneRepository;
 import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.services.impl.ChatExportParser;
-import com.scopepilot.backend.services.impl.PhaseTwoServiceImpl;
+import com.scopepilot.backend.services.impl.ProjectIngestionServiceImpl;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -82,7 +82,7 @@ class WhatsAppEdgeCaseParserTest {
             return msg;
         });
 
-        var service = new PhaseTwoServiceImpl(
+        var service = new ProjectIngestionServiceImpl(
                 projectRepo, mock(AgreementItemRepository.class), mock(PaymentMilestoneRepository.class),
                 messageRepo, new AgreementItemMapperImpl(), new PaymentMilestoneMapperImpl(),
                 new MessageMapperImpl(), parser);

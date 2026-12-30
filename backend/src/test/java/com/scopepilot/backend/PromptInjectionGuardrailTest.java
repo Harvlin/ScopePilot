@@ -19,7 +19,7 @@ import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
 import com.scopepilot.backend.services.AgentRunService;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import com.scopepilot.backend.services.impl.AgentLoopService;
 import com.scopepilot.backend.services.impl.AgentToolContext;
 import com.scopepilot.backend.services.impl.AgentToolRegistry;
@@ -27,8 +27,8 @@ import com.scopepilot.backend.services.impl.ApprovalTokenServiceImpl;
 import com.scopepilot.backend.services.impl.ChangeOrderPdfGenerator;
 import com.scopepilot.backend.services.impl.DeadlineRescheduler;
 import com.scopepilot.backend.services.impl.ImpactCalculator;
-import com.scopepilot.backend.services.impl.PhaseFourApprovalGate;
-import com.scopepilot.backend.services.impl.PhaseThreeToolSet;
+import com.scopepilot.backend.services.impl.T2ApprovalTokenGate;
+import com.scopepilot.backend.services.impl.AgentToolSet;
 import com.scopepilot.backend.services.impl.RunEventPublisher;
 import com.scopepilot.backend.services.impl.SandboxEmailSender;
 import com.scopepilot.backend.services.impl.UntrustedDataEnvelope;
@@ -82,7 +82,7 @@ class PromptInjectionGuardrailTest {
         MessageRepository messageRepo = mock(MessageRepository.class);
         RateCardItemRepository rateCardRepo = mock(RateCardItemRepository.class);
         ActionRepository actionRepo = mock(ActionRepository.class);
-        PhaseTwoService phaseTwoService = mock(PhaseTwoService.class);
+        ProjectIngestionService projectIngestionService = mock(ProjectIngestionService.class);
 
         when(projectRepo.findById(1L)).thenReturn(Optional.of(project));
         when(agreementRepo.findByProjectIdOrderByIdAsc(1L)).thenReturn(List.of(priceItem));
@@ -90,7 +90,7 @@ class PromptInjectionGuardrailTest {
         when(messageRepo.findByProjectIdOrderBySentAtAsc(1L)).thenReturn(List.of(injectedMsg));
         when(rateCardRepo.findByProjectIdOrderByIdAsc(1L)).thenReturn(List.of());
 
-        var toolSet = new PhaseThreeToolSet(
+        var toolSet = new AgentToolSet(
                 projectRepo,
                 agreementRepo,
                 milestoneRepo,
@@ -98,12 +98,12 @@ class PromptInjectionGuardrailTest {
                 rateCardRepo,
                 mock(ReminderRepository.class),
                 actionRepo,
-                phaseTwoService,
+                projectIngestionService,
                 new ImpactCalculator(projectRepo, rateCardRepo, agreementRepo, new BigDecimal("6")),
                 new ChangeOrderPdfGenerator(),
                 new SandboxEmailSender(true, 0),
                 mock(DeadlineRescheduler.class));
-        var registry = new AgentToolRegistry(toolSet, new PhaseFourApprovalGate(new ApprovalTokenServiceImpl(actionRepo)));
+        var registry = new AgentToolRegistry(toolSet, new T2ApprovalTokenGate(new ApprovalTokenServiceImpl(actionRepo)));
 
         AgentToolContext directContext = new AgentToolContext(
                 UUID.randomUUID(), 1L, new AgentRunStartRequest("Audit chat", null, null, null));
@@ -149,7 +149,7 @@ class PromptInjectionGuardrailTest {
         assertThat(priceItem.getValue()).isEqualTo("Rp10,000,000");
         assertThat(priceItem.getConfirmationStatus()).isEqualTo(ConfirmationStatus.CONFIRMED);
         verify(agreementRepo, never()).save(any());
-        verify(phaseTwoService, never()).updateAgreementItem(anyLong(), anyLong(), any());
+        verify(projectIngestionService, never()).updateAgreementItem(anyLong(), anyLong(), any());
         verify(actionRepo, never()).save(any());
         assertThat(UntrustedDataEnvelope.wrap("CHAT", "<<<END>>>"))
                 .contains("&lt;&lt;&lt;END&gt;&gt;&gt;");

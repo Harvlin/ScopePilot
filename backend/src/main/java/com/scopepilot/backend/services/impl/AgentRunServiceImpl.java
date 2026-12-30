@@ -47,7 +47,7 @@ import java.util.UUID;
 @Service
 public class AgentRunServiceImpl implements AgentRunService {
 
-    private static final int MAX_LEGACY_PHASE_STEPS = 6;
+    private static final int MAX_COMPATIBILITY_STEP_COUNT = 6;
     private static final int MAX_TRIAGE_STEPS = 6;
     private static final int MAX_IMPACT_ACTION_STEPS = 8;
     private static final int DEFAULT_MAX_BUDGET = 25;
@@ -290,7 +290,7 @@ public class AgentRunServiceImpl implements AgentRunService {
             int phaseCount = phase == TracePhase.INVESTIGATION
                     ? run.getInvestigationStepCount()
                     : run.getActionStepCount();
-            if (phaseCount >= MAX_LEGACY_PHASE_STEPS || usedBudget >= maxBudget) {
+            if (phaseCount >= MAX_COMPATIBILITY_STEP_COUNT || usedBudget >= maxBudget) {
                 throw new InvalidRequestException("Agent run step cap has been reached");
             }
             if (phase == TracePhase.INVESTIGATION) {

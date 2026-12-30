@@ -22,7 +22,7 @@ import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
 import com.scopepilot.backend.repositories.TraceStepRepository;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import com.scopepilot.backend.services.impl.ActionServiceImpl;
 import com.scopepilot.backend.services.impl.AgentToolRegistry;
 import com.scopepilot.backend.services.impl.ApprovalTokenServiceImpl;
@@ -30,8 +30,8 @@ import com.scopepilot.backend.services.impl.ChangeOrderPdfGenerator;
 import com.scopepilot.backend.services.impl.DeadlineRescheduler;
 import com.scopepilot.backend.services.impl.ImpactCalculator;
 import com.scopepilot.backend.services.impl.PayloadHashCalculator;
-import com.scopepilot.backend.services.impl.PhaseFourApprovalGate;
-import com.scopepilot.backend.services.impl.PhaseThreeToolSet;
+import com.scopepilot.backend.services.impl.T2ApprovalTokenGate;
+import com.scopepilot.backend.services.impl.AgentToolSet;
 import com.scopepilot.backend.services.impl.RunEventPublisher;
 import com.scopepilot.backend.services.impl.SandboxEmailSender;
 import com.scopepilot.backend.services.impl.StrategyDraftComposer;
@@ -123,13 +123,13 @@ class T2SecurityMatrixTest {
         });
 
         tokenService = new ApprovalTokenServiceImpl(actionRepo, tokenRepo, clock, 10L);
-        var toolSet = new PhaseThreeToolSet(
+        var toolSet = new AgentToolSet(
                 mock(ProjectRepository.class), mock(AgreementItemRepository.class),
                 mock(PaymentMilestoneRepository.class), mock(MessageRepository.class),
                 mock(RateCardItemRepository.class), mock(ReminderRepository.class),
-                actionRepo, mock(PhaseTwoService.class), mock(ImpactCalculator.class),
+                actionRepo, mock(ProjectIngestionService.class), mock(ImpactCalculator.class),
                 new ChangeOrderPdfGenerator(), new SandboxEmailSender(true, 0), rescheduler);
-        var registry = new AgentToolRegistry(toolSet, new PhaseFourApprovalGate(tokenService));
+        var registry = new AgentToolRegistry(toolSet, new T2ApprovalTokenGate(tokenService));
 
         TraceStepRepository traceRepo = mock(TraceStepRepository.class);
         when(traceRepo.save(any(com.scopepilot.backend.domain.entities.TraceStep.class)))

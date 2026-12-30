@@ -41,8 +41,8 @@ public class AgentLoopService {
     private static final int MAX_VERIFICATION_CALLS_PER_CANDIDATE = 3;
     private static final int MAX_IMPACT_ACTION_CALLS = 8;
     private static final int MAX_TOTAL_BUDGET = 25;
-    private static final int LEGACY_INVESTIGATION_CAP = 6;
-    private static final int LEGACY_ACTION_CAP = 6;
+    private static final int COMPATIBILITY_INVESTIGATION_CAP = 6;
+    private static final int COMPATIBILITY_ACTION_CAP = 6;
 
     private static final Set<String> INCLUDE_RESULT_DATA = Set.of(
             "ask_user", "triage_candidates", "estimate_impact", "estimate_impacts_batch",
@@ -105,7 +105,7 @@ public class AgentLoopService {
             executeThreePhase(runId, projectId, request);
             return;
         }
-        executeLegacyTwoPhase(runId, projectId, request);
+        executeCompatibilityLoop(runId, projectId, request);
     }
 
     private void executeThreePhase(UUID runId, Long projectId, AgentRunStartRequest request) {
@@ -191,20 +191,20 @@ public class AgentLoopService {
         }
     }
 
-    private void executeLegacyTwoPhase(UUID runId, Long projectId, AgentRunStartRequest request) {
+    private void executeCompatibilityLoop(UUID runId, Long projectId, AgentRunStartRequest request) {
         long runStartedNanos = System.nanoTime();
         AgentToolContext context = new AgentToolContext(runId, projectId, request);
         try {
             agentRunService.updateStatus(runId, AgentRunStatus.RUNNING, TracePhase.INVESTIGATION, null);
-            List<String> investigationPlan = legacyInvestigationPlan(request);
+            List<String> investigationPlan = compatibilityInvestigationPlan(request);
             for (String toolName : investigationPlan) {
                 StepStatus status = runTool(runId, TracePhase.INVESTIGATION, toolName, context,
-                        argumentsFor(toolName, request), LEGACY_INVESTIGATION_CAP);
+                        argumentsFor(toolName, request), COMPATIBILITY_INVESTIGATION_CAP);
                 if (status != StepStatus.OK) {
                     return;
                 }
                 if (Boolean.TRUE.equals(context.observations().get("needsUserInput"))) {
-                    pauseForUser(runId, TracePhase.INVESTIGATION, context, LEGACY_INVESTIGATION_CAP);
+                    pauseForUser(runId, TracePhase.INVESTIGATION, context, COMPATIBILITY_INVESTIGATION_CAP);
                     return;
                 }
             }
@@ -212,7 +212,7 @@ public class AgentLoopService {
             agentRunService.updateStatus(runId, AgentRunStatus.RUNNING, TracePhase.ACTION, null);
             for (String toolName : actionPlan(context)) {
                 if (runTool(runId, TracePhase.ACTION, toolName, context,
-                        argumentsFor(toolName, request), LEGACY_ACTION_CAP) != StepStatus.OK) {
+                        argumentsFor(toolName, request), COMPATIBILITY_ACTION_CAP) != StepStatus.OK) {
                     return;
                 }
             }
@@ -262,8 +262,8 @@ public class AgentLoopService {
 
             TracePhase verifyPhase = threePhaseEnabled ? TracePhase.VERIFICATION : TracePhase.INVESTIGATION;
             TracePhase actPhase = threePhaseEnabled ? TracePhase.IMPACT_AND_ACTION : TracePhase.ACTION;
-            int verifyCap = threePhaseEnabled ? MAX_TOTAL_BUDGET : LEGACY_INVESTIGATION_CAP;
-            int actCap = threePhaseEnabled ? MAX_IMPACT_ACTION_CALLS : LEGACY_ACTION_CAP;
+            int verifyCap = threePhaseEnabled ? MAX_TOTAL_BUDGET : COMPATIBILITY_INVESTIGATION_CAP;
+            int actCap = threePhaseEnabled ? MAX_IMPACT_ACTION_CALLS : COMPATIBILITY_ACTION_CAP;
             String impactTool = threePhaseEnabled ? "estimate_impact" : "estimate_impacts_batch";
 
             if (threePhaseEnabled && resumeRequest.supplementalText() != null
@@ -287,7 +287,7 @@ public class AgentLoopService {
             }
 
             if (effectiveImpactItems != null && !effectiveImpactItems.isEmpty()
-                    && (!threePhaseEnabled ? currentRun.investigationStepCount() < LEGACY_INVESTIGATION_CAP : currentRun.totalStepCount() < MAX_TOTAL_BUDGET)) {
+                    && (!threePhaseEnabled ? currentRun.investigationStepCount() < COMPATIBILITY_INVESTIGATION_CAP : currentRun.totalStepCount() < MAX_TOTAL_BUDGET)) {
                 agentRunService.updateStatus(runId, AgentRunStatus.RUNNING, verifyPhase, null);
                 StepStatus status = runTool(runId, verifyPhase, impactTool, context,
                         argumentsFor(impactTool, effectiveRequest), verifyCap);
@@ -306,7 +306,7 @@ public class AgentLoopService {
 
             int latestInvestigationSteps = ((Number) context.observations()
                     .getOrDefault("investigationSteps", currentRun.investigationStepCount())).intValue();
-            if (latestInvestigationSteps < LEGACY_INVESTIGATION_CAP
+            if (latestInvestigationSteps < COMPATIBILITY_INVESTIGATION_CAP
                     && !context.observations().containsKey("ledger")) {
                 if (runTool(runId, verifyPhase, "query_ledger", context, Map.of(), verifyCap) == StepStatus.ABORTED) {
                     return;
@@ -544,7 +544,7 @@ public class AgentLoopService {
         }
     }
 
-    private List<String> legacyInvestigationPlan(AgentRunStartRequest request) {
+    private List<String> compatibilityInvestigationPlan(AgentRunStartRequest request) {
         List<String> plan = new ArrayList<>();
         if (request.documentText() != null && !request.documentText().isBlank()) {
             plan.add("parse_document");

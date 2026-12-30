@@ -16,15 +16,15 @@ import com.scopepilot.backend.repositories.PaymentMilestoneRepository;
 import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import com.scopepilot.backend.services.impl.AgentToolContext;
 import com.scopepilot.backend.services.impl.AgentToolRegistry;
 import com.scopepilot.backend.services.impl.ChangeOrderPdfGenerator;
 import com.scopepilot.backend.services.impl.DeadlineRescheduler;
 import com.scopepilot.backend.services.impl.ImpactCalculator;
 import com.scopepilot.backend.services.impl.PdfTextExtractor;
-import com.scopepilot.backend.services.impl.PhaseThreeApprovalGate;
-import com.scopepilot.backend.services.impl.PhaseThreeToolSet;
+import com.scopepilot.backend.services.impl.DenyByDefaultApprovalGate;
+import com.scopepilot.backend.services.impl.AgentToolSet;
 import com.scopepilot.backend.services.impl.SandboxEmailSender;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -90,14 +90,14 @@ class PdfExtractionAndPlainTextFallbackTest {
         ActionRepository actionRepo = mock(ActionRepository.class);
         when(actionRepo.findWithProjectById(99L)).thenReturn(Optional.of(draftAction));
 
-        var toolSet = new PhaseThreeToolSet(
+        var toolSet = new AgentToolSet(
                 mock(ProjectRepository.class), mock(AgreementItemRepository.class),
                 mock(PaymentMilestoneRepository.class), mock(MessageRepository.class),
                 mock(RateCardItemRepository.class), mock(ReminderRepository.class),
-                actionRepo, mock(PhaseTwoService.class), mock(ImpactCalculator.class),
+                actionRepo, mock(ProjectIngestionService.class), mock(ImpactCalculator.class),
                 new ChangeOrderPdfGenerator(), new SandboxEmailSender(true, 0),
                 mock(DeadlineRescheduler.class));
-        var registry = new AgentToolRegistry(toolSet, new PhaseThreeApprovalGate());
+        var registry = new AgentToolRegistry(toolSet, new DenyByDefaultApprovalGate());
 
         var result = registry.execute("draft_change_order",
                 new AgentToolContext(UUID.randomUUID(), 1L, null),

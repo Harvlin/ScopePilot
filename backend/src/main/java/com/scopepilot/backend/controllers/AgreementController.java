@@ -10,7 +10,7 @@ import com.scopepilot.backend.domain.dto.AgreementItemUpdateRequest;
 import com.scopepilot.backend.domain.dto.PaymentMilestoneResponse;
 import com.scopepilot.backend.domain.dto.PaymentMilestoneStatusRequest;
 import com.scopepilot.backend.domain.dto.ReminderResponse;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -34,23 +34,23 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AgreementController {
 
-    private final PhaseTwoService phaseTwoService;
+    private final ProjectIngestionService projectIngestionService;
 
     @PostMapping("/agreements/ingest")
     public ResponseEntity<AgreementIngestionResponse> ingestAgreement(
             @PathVariable Long projectId, @Valid @RequestBody AgreementIngestionRequest request) {
-        return ResponseEntity.accepted().body(phaseTwoService.ingestAgreement(projectId, request));
+        return ResponseEntity.accepted().body(projectIngestionService.ingestAgreement(projectId, request));
     }
 
     @PostMapping(value = "/agreements/ingest-pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AgreementIngestionResponse> ingestAgreementPdf(
             @PathVariable Long projectId, @RequestPart("file") MultipartFile file) {
-        return ResponseEntity.accepted().body(phaseTwoService.ingestAgreementPdf(projectId, file));
+        return ResponseEntity.accepted().body(projectIngestionService.ingestAgreementPdf(projectId, file));
     }
 
     @GetMapping("/agreement-items")
     public List<AgreementItemResponse> getAgreementItems(@PathVariable Long projectId) {
-        return phaseTwoService.getAgreementItems(projectId);
+        return projectIngestionService.getAgreementItems(projectId);
     }
 
     @PostMapping("/agreement-items")
@@ -58,7 +58,7 @@ public class AgreementController {
             @PathVariable Long projectId,
             @Valid @RequestBody AgreementItemCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(phaseTwoService.createAgreementItem(projectId, request));
+                .body(projectIngestionService.createAgreementItem(projectId, request));
     }
 
     @PutMapping("/agreement-items/{itemId}")
@@ -66,12 +66,12 @@ public class AgreementController {
             @PathVariable Long projectId,
             @PathVariable Long itemId,
             @Valid @RequestBody AgreementItemUpdateRequest request) {
-        return phaseTwoService.updateAgreementItem(projectId, itemId, request);
+        return projectIngestionService.updateAgreementItem(projectId, itemId, request);
     }
 
     @GetMapping("/agreement-items/clarifications")
     public List<AgreementClarificationResponse> getClarifications(@PathVariable Long projectId) {
-        return phaseTwoService.getAgreementClarifications(projectId);
+        return projectIngestionService.getAgreementClarifications(projectId);
     }
 
     @PostMapping("/agreement-items/{itemId}/resolve")
@@ -79,12 +79,12 @@ public class AgreementController {
             @PathVariable Long projectId,
             @PathVariable Long itemId,
             @Valid @RequestBody AgreementItemResolutionRequest request) {
-        return phaseTwoService.resolveAgreementClarification(projectId, itemId, request);
+        return projectIngestionService.resolveAgreementClarification(projectId, itemId, request);
     }
 
     @GetMapping("/milestones")
     public List<PaymentMilestoneResponse> getMilestones(@PathVariable Long projectId) {
-        return phaseTwoService.getProjectMilestones(projectId);
+        return projectIngestionService.getProjectMilestones(projectId);
     }
 
     @PatchMapping("/milestones/{milestoneId}/status")
@@ -92,11 +92,11 @@ public class AgreementController {
             @PathVariable Long projectId,
             @PathVariable Long milestoneId,
             @Valid @RequestBody PaymentMilestoneStatusRequest request) {
-        return phaseTwoService.updateMilestoneStatus(projectId, milestoneId, request);
+        return projectIngestionService.updateMilestoneStatus(projectId, milestoneId, request);
     }
 
     @GetMapping("/reminders")
     public List<ReminderResponse> getReminders(@PathVariable Long projectId) {
-        return phaseTwoService.getProjectReminders(projectId);
+        return projectIngestionService.getProjectReminders(projectId);
     }
 }

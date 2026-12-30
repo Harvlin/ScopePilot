@@ -49,7 +49,7 @@ import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
 import com.scopepilot.backend.repositories.TraceStepRepository;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import com.scopepilot.backend.services.impl.ActionServiceImpl;
 import com.scopepilot.backend.services.impl.AgentLoopService;
 import com.scopepilot.backend.services.impl.AgentRunServiceImpl;
@@ -63,8 +63,8 @@ import com.scopepilot.backend.services.impl.DeterministicChatTriager;
 import com.scopepilot.backend.services.impl.HistoryInvestigationService;
 import com.scopepilot.backend.services.impl.ImpactCalculator;
 import com.scopepilot.backend.services.impl.PayloadHashCalculator;
-import com.scopepilot.backend.services.impl.PhaseFourApprovalGate;
-import com.scopepilot.backend.services.impl.PhaseThreeToolSet;
+import com.scopepilot.backend.services.impl.T2ApprovalTokenGate;
+import com.scopepilot.backend.services.impl.AgentToolSet;
 import com.scopepilot.backend.services.impl.ProjectCascadeDeleter;
 import com.scopepilot.backend.services.impl.RunEventPublisher;
 import com.scopepilot.backend.services.impl.SandboxEmailSender;
@@ -99,7 +99,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class PhaseOneStateIntegrityTest {
+class StateIntegrityTest {
 
     @Test
     void demoResetOnlyWipesDemoProjectsAndLeavesUserProjectsIntact() {
@@ -274,12 +274,12 @@ class PhaseOneStateIntegrityTest {
         assertThat(agreements.size()).isGreaterThan(2);
 
         var impactCalculator = new ImpactCalculator(projectRepo, rateCardRepo, agreementRepo, new BigDecimal("6"));
-        var toolSet = new PhaseThreeToolSet(
+        var toolSet = new AgentToolSet(
                 projectRepo, agreementRepo, milestoneRepo, messageRepo, rateCardRepo, reminderRepo,
-                mock(ActionRepository.class), mock(PhaseTwoService.class), impactCalculator,
+                mock(ActionRepository.class), mock(ProjectIngestionService.class), impactCalculator,
                 new ChangeOrderPdfGenerator(), new SandboxEmailSender(true, 0),
                 mock(DeadlineRescheduler.class), new DeterministicChatTriager(), new AgreementExtractor(), null);
-        var registry = new AgentToolRegistry(toolSet, new PhaseFourApprovalGate(mock(ApprovalTokenServiceImpl.class)));
+        var registry = new AgentToolRegistry(toolSet, new T2ApprovalTokenGate(mock(ApprovalTokenServiceImpl.class)));
 
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
@@ -390,11 +390,11 @@ class PhaseOneStateIntegrityTest {
         var tokenService = new ApprovalTokenServiceImpl(actionRepo);
         var rescheduler = new DeadlineRescheduler(
                 agreementRepo, reminderRepo, milestoneRepo, calculator, new ReminderMapperImpl());
-        var toolSet = new PhaseThreeToolSet(
+        var toolSet = new AgentToolSet(
                 projectRepo, agreementRepo, milestoneRepo, messageRepo, rateCardRepo, reminderRepo,
-                actionRepo, mock(PhaseTwoService.class), calculator,
+                actionRepo, mock(ProjectIngestionService.class), calculator,
                 new ChangeOrderPdfGenerator(), new SandboxEmailSender(true, 0), rescheduler);
-        var registry = new AgentToolRegistry(toolSet, new PhaseFourApprovalGate(tokenService));
+        var registry = new AgentToolRegistry(toolSet, new T2ApprovalTokenGate(tokenService));
 
         TransactionTemplate txTemplate = mock(TransactionTemplate.class);
         when(txTemplate.execute(any())).thenAnswer(inv -> ((TransactionCallback<?>) inv.getArgument(0))

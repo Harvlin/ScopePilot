@@ -28,7 +28,7 @@ import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
 import com.scopepilot.backend.repositories.TraceStepRepository;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import com.scopepilot.backend.services.impl.AgentRunServiceImpl;
 import com.scopepilot.backend.services.impl.AgentToolContext;
 import com.scopepilot.backend.services.impl.AgentToolRegistry;
@@ -38,8 +38,8 @@ import com.scopepilot.backend.services.impl.DeadlineRescheduler;
 import com.scopepilot.backend.services.impl.DeterministicChatTriager;
 import com.scopepilot.backend.services.impl.HistoryInvestigationService;
 import com.scopepilot.backend.services.impl.ImpactCalculator;
-import com.scopepilot.backend.services.impl.PhaseThreeApprovalGate;
-import com.scopepilot.backend.services.impl.PhaseThreeToolSet;
+import com.scopepilot.backend.services.impl.DenyByDefaultApprovalGate;
+import com.scopepilot.backend.services.impl.AgentToolSet;
 import com.scopepilot.backend.services.impl.SandboxEmailSender;
 import com.scopepilot.backend.validators.FindingEvidenceValidator;
 import org.junit.jupiter.api.Test;
@@ -57,7 +57,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class PhaseTwoObservabilityAndExportTest {
+class RunExportObservabilityTest {
 
     @Test
     void pdfFailureToggleRecoversOnOneFailureAndFallsBackOnTwoFailures() throws Exception {
@@ -71,27 +71,27 @@ class PhaseTwoObservabilityAndExportTest {
         ActionRepository actionRepo = mock(ActionRepository.class);
         when(actionRepo.findWithProjectById(77L)).thenReturn(Optional.of(action));
 
-        var singleFailureToolSet = new PhaseThreeToolSet(
+        var singleFailureToolSet = new AgentToolSet(
                 mock(ProjectRepository.class), mock(AgreementItemRepository.class),
                 mock(PaymentMilestoneRepository.class), mock(MessageRepository.class),
                 mock(RateCardItemRepository.class), mock(ReminderRepository.class),
-                actionRepo, mock(PhaseTwoService.class), mock(ImpactCalculator.class),
+                actionRepo, mock(ProjectIngestionService.class), mock(ImpactCalculator.class),
                 new ChangeOrderPdfGenerator(1), new SandboxEmailSender(true, 0),
                 mock(DeadlineRescheduler.class));
-        var retrySucceeded = new AgentToolRegistry(singleFailureToolSet, new PhaseThreeApprovalGate())
+        var retrySucceeded = new AgentToolRegistry(singleFailureToolSet, new DenyByDefaultApprovalGate())
                 .execute("draft_change_order", new AgentToolContext(UUID.randomUUID(), 1L, null),
                         Map.of("actionId", 77L));
         assertThat(retrySucceeded.data().get("attempts")).isEqualTo(2);
         assertThat((Integer) retrySucceeded.data().get("pdfSizeBytes")).isGreaterThan(100);
 
-        var twoFailureToolSet = new PhaseThreeToolSet(
+        var twoFailureToolSet = new AgentToolSet(
                 mock(ProjectRepository.class), mock(AgreementItemRepository.class),
                 mock(PaymentMilestoneRepository.class), mock(MessageRepository.class),
                 mock(RateCardItemRepository.class), mock(ReminderRepository.class),
-                actionRepo, mock(PhaseTwoService.class), mock(ImpactCalculator.class),
+                actionRepo, mock(ProjectIngestionService.class), mock(ImpactCalculator.class),
                 new ChangeOrderPdfGenerator(2), new SandboxEmailSender(true, 0),
                 mock(DeadlineRescheduler.class));
-        var fellBack = new AgentToolRegistry(twoFailureToolSet, new PhaseThreeApprovalGate())
+        var fellBack = new AgentToolRegistry(twoFailureToolSet, new DenyByDefaultApprovalGate())
                 .execute("draft_change_order", new AgentToolContext(UUID.randomUUID(), 1L, null),
                         Map.of("actionId", 77L));
         assertThat(fellBack.data().get("fallbackChannel")).isEqualTo("PLAIN_TEXT_CHANGE_ORDER");

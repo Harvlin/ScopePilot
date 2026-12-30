@@ -12,7 +12,7 @@ import com.scopepilot.backend.repositories.ActionRepository;
 import com.scopepilot.backend.services.impl.AgentToolContext;
 import com.scopepilot.backend.services.impl.ApprovalTokenServiceImpl;
 import com.scopepilot.backend.services.impl.PayloadHashCalculator;
-import com.scopepilot.backend.services.impl.PhaseFourApprovalGate;
+import com.scopepilot.backend.services.impl.T2ApprovalTokenGate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -130,8 +130,8 @@ class ApprovalTokenServiceTest {
     }
 
     @Test
-    void phaseFourGateBlocksExecutionWithoutToken() {
-        var gate = new PhaseFourApprovalGate(service);
+    void t2GateBlocksExecutionWithoutToken() {
+        var gate = new T2ApprovalTokenGate(service);
         var context = new AgentToolContext(UUID.randomUUID(), 1L,
                 new AgentRunStartRequest("Test", null, null, null));
 

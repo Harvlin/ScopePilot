@@ -28,7 +28,7 @@ import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
 import com.scopepilot.backend.repositories.TraceStepRepository;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import com.scopepilot.backend.services.impl.ActionServiceImpl;
 import com.scopepilot.backend.services.impl.AgentToolRegistry;
 import com.scopepilot.backend.services.impl.ApprovalTokenServiceImpl;
@@ -36,8 +36,8 @@ import com.scopepilot.backend.services.impl.ChangeOrderPdfGenerator;
 import com.scopepilot.backend.services.impl.DeadlineRescheduler;
 import com.scopepilot.backend.services.impl.ImpactCalculator;
 import com.scopepilot.backend.services.impl.PayloadHashCalculator;
-import com.scopepilot.backend.services.impl.PhaseFourApprovalGate;
-import com.scopepilot.backend.services.impl.PhaseThreeToolSet;
+import com.scopepilot.backend.services.impl.T2ApprovalTokenGate;
+import com.scopepilot.backend.services.impl.AgentToolSet;
 import com.scopepilot.backend.services.impl.RunEventPublisher;
 import com.scopepilot.backend.services.impl.SandboxEmailSender;
 import com.scopepilot.backend.services.impl.StrategyDraftComposer;
@@ -102,7 +102,7 @@ class ChangeOrderAndEmailFallbackTest {
         Action approved = tokenService.approveAndMint(77L);
         String token = approved.getApprovalTokenId();
 
-        var toolSet = new PhaseThreeToolSet(
+        var toolSet = new AgentToolSet(
                 mock(ProjectRepository.class),
                 mock(AgreementItemRepository.class),
                 mock(PaymentMilestoneRepository.class),
@@ -110,12 +110,12 @@ class ChangeOrderAndEmailFallbackTest {
                 mock(RateCardItemRepository.class),
                 mock(ReminderRepository.class),
                 actionRepo,
-                mock(PhaseTwoService.class),
+                mock(ProjectIngestionService.class),
                 mock(ImpactCalculator.class),
                 new ChangeOrderPdfGenerator(),
                 sender,
                 mock(DeadlineRescheduler.class));
-        var registry = new AgentToolRegistry(toolSet, new PhaseFourApprovalGate(tokenService));
+        var registry = new AgentToolRegistry(toolSet, new T2ApprovalTokenGate(tokenService));
 
         TransactionTemplate txTemplate = mock(TransactionTemplate.class);
         when(txTemplate.execute(any())).thenAnswer(inv -> {

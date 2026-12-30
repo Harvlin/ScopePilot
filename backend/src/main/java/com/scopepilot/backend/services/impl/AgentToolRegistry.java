@@ -18,7 +18,7 @@ public class AgentToolRegistry {
     private final Map<String, AgentTool> tools;
     private final T2ApprovalGate approvalGate;
 
-    public AgentToolRegistry(PhaseThreeToolSet toolSet, T2ApprovalGate approvalGate) {
+    public AgentToolRegistry(AgentToolSet toolSet, T2ApprovalGate approvalGate) {
         this.tools = toolSet.tools().stream().collect(
                 Collectors.toUnmodifiableMap(AgentTool::name, tool -> tool));
         this.approvalGate = approvalGate;

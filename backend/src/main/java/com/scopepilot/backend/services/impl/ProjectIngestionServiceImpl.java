@@ -41,7 +41,7 @@ import com.scopepilot.backend.repositories.PaymentMilestoneRepository;
 import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,7 +53,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Service
-public class PhaseTwoServiceImpl implements PhaseTwoService {
+public class ProjectIngestionServiceImpl implements ProjectIngestionService {
 
     private final ProjectRepository projectRepository;
     private final AgreementItemRepository agreementItemRepository;
@@ -73,7 +73,7 @@ public class PhaseTwoServiceImpl implements PhaseTwoService {
     private final ProjectCascadeDeleter projectCascadeDeleter;
 
     @Autowired
-    public PhaseTwoServiceImpl(
+    public ProjectIngestionServiceImpl(
             ProjectRepository projectRepository,
             AgreementItemRepository agreementItemRepository,
             PaymentMilestoneRepository paymentMilestoneRepository,
@@ -108,7 +108,7 @@ public class PhaseTwoServiceImpl implements PhaseTwoService {
         this.projectCascadeDeleter = projectCascadeDeleter;
     }
 
-    public PhaseTwoServiceImpl(
+    public ProjectIngestionServiceImpl(
             ProjectRepository projectRepository,
             AgreementItemRepository agreementItemRepository,
             PaymentMilestoneRepository paymentMilestoneRepository,

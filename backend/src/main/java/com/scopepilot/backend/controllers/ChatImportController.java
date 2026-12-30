@@ -3,7 +3,7 @@ package com.scopepilot.backend.controllers;
 import com.scopepilot.backend.domain.dto.ChatImportRequest;
 import com.scopepilot.backend.domain.dto.ChatImportResponse;
 import com.scopepilot.backend.domain.dto.MessageResponse;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,16 +20,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ChatImportController {
 
-    private final PhaseTwoService phaseTwoService;
+    private final ProjectIngestionService projectIngestionService;
 
     @PostMapping("/chat/import")
     public ChatImportResponse importChat(
             @PathVariable Long projectId, @Valid @RequestBody ChatImportRequest request) {
-        return phaseTwoService.importChat(projectId, request);
+        return projectIngestionService.importChat(projectId, request);
     }
 
     @GetMapping("/messages")
     public List<MessageResponse> getMessages(@PathVariable Long projectId) {
-        return phaseTwoService.getProjectMessages(projectId);
+        return projectIngestionService.getProjectMessages(projectId);
     }
 }

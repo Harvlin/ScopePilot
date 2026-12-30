@@ -9,7 +9,7 @@ import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
-public class PhaseFourApprovalGate implements T2ApprovalGate {
+public class T2ApprovalTokenGate implements T2ApprovalGate {
 
     private final ApprovalTokenService approvalTokenService;
 

@@ -4,7 +4,7 @@ import com.scopepilot.backend.exceptions.ApprovalRequiredException;
 
 import java.util.Map;
 
-public class PhaseThreeApprovalGate implements T2ApprovalGate {
+public class DenyByDefaultApprovalGate implements T2ApprovalGate {
 
     @Override
     public void authorize(AgentToolContext context, String toolName, Map<String, Object> arguments) {

@@ -23,7 +23,7 @@ import com.scopepilot.backend.repositories.PaymentMilestoneRepository;
 import com.scopepilot.backend.repositories.ProjectRepository;
 import com.scopepilot.backend.repositories.RateCardItemRepository;
 import com.scopepilot.backend.repositories.ReminderRepository;
-import com.scopepilot.backend.services.PhaseTwoService;
+import com.scopepilot.backend.services.ProjectIngestionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -35,7 +35,7 @@ import java.util.Locale;
 import java.util.Map;
 
 @Component
-public class PhaseThreeToolSet {
+public class AgentToolSet {
 
     private final ProjectRepository projectRepository;
     private final AgreementItemRepository agreementItemRepository;
@@ -44,7 +44,7 @@ public class PhaseThreeToolSet {
     private final RateCardItemRepository rateCardItemRepository;
     private final ReminderRepository reminderRepository;
     private final ActionRepository actionRepository;
-    private final PhaseTwoService phaseTwoService;
+    private final ProjectIngestionService projectIngestionService;
     private final ImpactCalculator impactCalculator;
     private final ChangeOrderPdfGenerator changeOrderPdfGenerator;
     private final SandboxEmailSender sandboxEmailSender;
@@ -54,7 +54,7 @@ public class PhaseThreeToolSet {
     private final HistoryInvestigationService historyInvestigationService;
 
     @Autowired
-    public PhaseThreeToolSet(
+    public AgentToolSet(
             ProjectRepository projectRepository,
             AgreementItemRepository agreementItemRepository,
             PaymentMilestoneRepository paymentMilestoneRepository,
@@ -62,7 +62,7 @@ public class PhaseThreeToolSet {
             RateCardItemRepository rateCardItemRepository,
             ReminderRepository reminderRepository,
             ActionRepository actionRepository,
-            PhaseTwoService phaseTwoService,
+            ProjectIngestionService projectIngestionService,
             ImpactCalculator impactCalculator,
             ChangeOrderPdfGenerator changeOrderPdfGenerator,
             SandboxEmailSender sandboxEmailSender,
@@ -77,7 +77,7 @@ public class PhaseThreeToolSet {
         this.rateCardItemRepository = rateCardItemRepository;
         this.reminderRepository = reminderRepository;
         this.actionRepository = actionRepository;
-        this.phaseTwoService = phaseTwoService;
+        this.projectIngestionService = projectIngestionService;
         this.impactCalculator = impactCalculator;
         this.changeOrderPdfGenerator = changeOrderPdfGenerator;
         this.sandboxEmailSender = sandboxEmailSender;
@@ -87,7 +87,7 @@ public class PhaseThreeToolSet {
         this.historyInvestigationService = historyInvestigationService;
     }
 
-    public PhaseThreeToolSet(
+    public AgentToolSet(
             ProjectRepository projectRepository,
             AgreementItemRepository agreementItemRepository,
             PaymentMilestoneRepository paymentMilestoneRepository,
@@ -95,13 +95,13 @@ public class PhaseThreeToolSet {
             RateCardItemRepository rateCardItemRepository,
             ReminderRepository reminderRepository,
             ActionRepository actionRepository,
-            PhaseTwoService phaseTwoService,
+            ProjectIngestionService projectIngestionService,
             ImpactCalculator impactCalculator,
             ChangeOrderPdfGenerator changeOrderPdfGenerator,
             SandboxEmailSender sandboxEmailSender,
             DeadlineRescheduler deadlineRescheduler) {
         this(projectRepository, agreementItemRepository, paymentMilestoneRepository, messageRepository,
-                rateCardItemRepository, reminderRepository, actionRepository, phaseTwoService, impactCalculator,
+                rateCardItemRepository, reminderRepository, actionRepository, projectIngestionService, impactCalculator,
                 changeOrderPdfGenerator, sandboxEmailSender, deadlineRescheduler,
                 new DeterministicChatTriager(), new AgreementExtractor(), null);
     }
@@ -392,7 +392,7 @@ public class PhaseThreeToolSet {
                 item.getPage(),
                 confirmation,
                 revisionsUsed);
-        var updated = phaseTwoService.updateAgreementItem(context.projectId(), itemId, request);
+        var updated = projectIngestionService.updateAgreementItem(context.projectId(), itemId, request);
         return new AgentToolResult("Updated agreement item " + updated.id(),
                 Map.of("agreementItemId", updated.id(), "confirmationStatus", updated.confirmationStatus().name()));
     }
