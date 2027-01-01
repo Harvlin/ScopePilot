@@ -10,7 +10,15 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
 
     Optional<Project> findByDemoKey(String demoKey);
 
+    Optional<Project> findByOwnerKeyAndDemoKey(String ownerKey, String demoKey);
+
+    Optional<Project> findByIdAndOwnerKey(Long id, String ownerKey);
+
     List<Project> findAllByOrderByIdAsc();
 
+    List<Project> findByOwnerKeyOrderByIdAsc(String ownerKey);
+
     List<Project> findByDemoTrue();
+
+    List<Project> findByOwnerKeyAndDemoTrue(String ownerKey);
 }

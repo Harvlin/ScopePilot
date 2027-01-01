@@ -1,0 +1,18 @@
+.idea/
+
+# frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.env*
+!frontend/.env.example
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+
+# tooling caches
+.impeccable/
+
+/docs/*

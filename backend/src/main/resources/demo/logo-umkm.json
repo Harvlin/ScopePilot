@@ -1,0 +1,30 @@
+{
+  "demoKey": "umkm-logo-redesign",
+  "name": "Logo UMKM",
+  "clientName": "Kedai Nusantara",
+  "freelancerName": "Raka",
+  "hourlyRate": 75000,
+  "rateCard": [
+    { "category": "Revisi", "description": "Revisi kecil warna atau huruf logo", "standardHours": 1.5 },
+    { "category": "Aset", "description": "Mockup kemasan tambahan", "standardHours": 3 }
+  ],
+  "contract": [
+    { "page": 1, "title": "Pasal 1. Lingkup dan biaya", "text": "Dua konsep logo utama beserta panduan warna. Maksimal 2 revisi kecil. Total biaya Rp3.000.000. Berkas akhir diserahkan 10 Januari 2027." }
+  ],
+  "agreementItems": [
+    { "type": "DELIVERABLE", "value": "Logo utama dan panduan warna (2 konsep)", "sourceQuote": "Dua konsep logo utama beserta panduan warna.", "page": 1, "confirmationStatus": "CONFIRMED", "revisionsUsed": null },
+    { "type": "REVISION_LIMIT", "value": "2", "sourceQuote": "Maksimal 2 revisi kecil.", "page": 1, "confirmationStatus": "CONFIRMED", "revisionsUsed": 3 },
+    { "type": "PRICE", "value": "Rp3.000.000", "sourceQuote": "Total biaya Rp3.000.000.", "page": 1, "confirmationStatus": "CONFIRMED", "revisionsUsed": null },
+    { "type": "DEADLINE", "value": "2027-01-10", "sourceQuote": "Berkas akhir diserahkan 10 Januari 2027.", "page": 1, "confirmationStatus": "CONFIRMED", "revisionsUsed": null }
+  ],
+  "milestones": [
+    { "milestoneName": "DP 50%", "amount": 1500000, "dueDate": "2026-12-15", "status": "PAID", "paidDate": "2026-12-15" }
+  ],
+  "messages": [
+    { "sentAt": "2026-12-16T10:00:00", "sender": "CLIENT", "content": "Keren konsep A nya!" },
+    { "sentAt": "2026-12-17T11:00:00", "sender": "CLIENT", "content": "Revisi 1: coba ganti sedikit warna daunnya." },
+    { "sentAt": "2026-12-18T13:00:00", "sender": "CLIENT", "content": "Revisi 2: kecil saja, huruf K-nya agak ditebalkan." },
+    { "sentAt": "2026-12-19T16:00:00", "sender": "CLIENT", "content": "Revisi 3: bisa kan ikon cangkirnya dibuat lebih minimalis?" },
+    { "sentAt": "2026-12-20T09:00:00", "sender": "CLIENT", "content": "Makasih ya mas, nanti kalau cocok kita lanjut lagi." }
+  ]
+}

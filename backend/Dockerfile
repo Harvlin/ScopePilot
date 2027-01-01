@@ -17,6 +17,6 @@ USER scopepilot
 EXPOSE 8080
 
 HEALTHCHECK --interval=15s --timeout=3s --start-period=40s --retries=5 \
-  CMD wget -q -O /dev/null http://localhost:8080/actuator/health/readiness || exit 1
+  CMD sh -c 'wget -q -O /dev/null "http://localhost:${PORT:-8080}/actuator/health/readiness" || exit 1'
 
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

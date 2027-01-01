@@ -1,5 +1,6 @@
 package com.scopepilot.backend.services;
 
+import com.scopepilot.backend.config.WorkspaceKeyResolver;
 import com.scopepilot.backend.domain.dto.AgreementClarificationResponse;
 import com.scopepilot.backend.domain.dto.AgreementIngestionRequest;
 import com.scopepilot.backend.domain.dto.AgreementIngestionResponse;
@@ -23,11 +24,23 @@ import java.util.List;
 
 public interface ProjectIngestionService {
 
-    List<ProjectResponse> listProjects();
+    default List<ProjectResponse> listProjects() {
+        return listProjects(WorkspaceKeyResolver.DEFAULT_OWNER_KEY);
+    }
 
-    ProjectResponse getProject(Long projectId);
+    List<ProjectResponse> listProjects(String ownerKey);
 
-    ProjectResponse createProject(ProjectCreateRequest request);
+    default ProjectResponse getProject(Long projectId) {
+        return getProject(projectId, WorkspaceKeyResolver.DEFAULT_OWNER_KEY);
+    }
+
+    ProjectResponse getProject(Long projectId, String ownerKey);
+
+    default ProjectResponse createProject(ProjectCreateRequest request) {
+        return createProject(request, WorkspaceKeyResolver.DEFAULT_OWNER_KEY);
+    }
+
+    ProjectResponse createProject(ProjectCreateRequest request, String ownerKey);
 
     AgreementIngestionResponse ingestAgreement(Long projectId, AgreementIngestionRequest request);
 
@@ -64,5 +77,9 @@ public interface ProjectIngestionService {
 
     void deleteEffortCatalogItem(Long projectId, Long itemId);
 
-    void deleteProject(Long projectId);
+    default void deleteProject(Long projectId) {
+        deleteProject(projectId, WorkspaceKeyResolver.DEFAULT_OWNER_KEY);
+    }
+
+    void deleteProject(Long projectId, String ownerKey);
 }

@@ -21,6 +21,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 @Component
 public class ImpactCalculator {
@@ -29,6 +30,26 @@ public class ImpactCalculator {
             new DefaultCatalogItem("minor ui revision", new BigDecimal("2.00")),
             new DefaultCatalogItem("add 1 landing page section", new BigDecimal("4.00")),
             new DefaultCatalogItem("simple admin dashboard module", new BigDecimal("12.00")));
+
+    // Maps standard work labels onto project rate card categories, which may be in Indonesian.
+    private static final List<CategoryAlias> CATEGORY_ALIASES = List.of(
+            new CategoryAlias(
+                    Set.of("minor ui revision", "revision", "revisi"),
+                    Set.of("revision", "revisi")),
+            new CategoryAlias(
+                    Set.of("add 1 landing page section", "landing page section", "section",
+                            "gallery", "galeri", "gallery section", "section galeri"),
+                    Set.of("section", "landing page")),
+            new CategoryAlias(
+                    Set.of("simple admin dashboard module", "admin dashboard", "dashboard admin"),
+                    Set.of("dashboard")),
+            new CategoryAlias(
+                    Set.of("extra 30s vertical cutdown", "vertical cutdown"),
+                    Set.of("editing")),
+            new CategoryAlias(
+                    Set.of("additional packaging mockup", "packaging mockup"),
+                    Set.of("asset", "aset")));
+
     private final ProjectRepository projectRepository;
     private final RateCardItemRepository rateCardItemRepository;
     private final AgreementItemRepository agreementItemRepository;
@@ -123,6 +144,15 @@ public class ImpactCalculator {
         if (byCategory.isPresent()) {
             return byCategory;
         }
+        Optional<BigDecimal> byAlias = CATEGORY_ALIASES.stream()
+                .filter(alias -> alias.labels().contains(normalized))
+                .flatMap(alias -> catalog.stream()
+                        .filter(item -> alias.categories().contains(normalize(item.getCategory()))))
+                .map(RateCardItem::getStandardHours)
+                .findFirst();
+        if (byAlias.isPresent()) {
+            return byAlias;
+        }
         return DEFAULT_CATALOG.stream()
                 .filter(item -> item.description().equals(normalized))
                 .map(DefaultCatalogItem::hours)
@@ -166,5 +196,8 @@ public class ImpactCalculator {
     ) {}
 
     private record DefaultCatalogItem(String description, BigDecimal hours) {
+    }
+
+    private record CategoryAlias(Set<String> labels, Set<String> categories) {
     }
 }

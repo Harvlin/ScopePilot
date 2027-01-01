@@ -70,27 +70,34 @@ public class GeminiClient {
         if (!isEnabled()) {
             return Optional.empty();
         }
-        return invokeGenerateContent(systemInstruction, userContext, toolDeclarations);
+        return invokeGenerateContent(buildRequestPayload(systemInstruction, userContext, toolDeclarations));
+    }
+
+    public Optional<GeminiTurnResponse> requestNextTurn(
+            String systemInstruction,
+            List<ConversationMessage> conversationHistory,
+            List<ToolDeclaration> toolDeclarations) {
+        if (!isEnabled()) {
+            return Optional.empty();
+        }
+        return invokeGenerateContent(buildMultiTurnPayload(systemInstruction, conversationHistory, toolDeclarations));
     }
 
     public Optional<GeminiTurnResponse> generateText(String systemInstruction, String userContext) {
         if (!isEnabled()) {
             return Optional.empty();
         }
-        return invokeGenerateContent(systemInstruction, userContext, List.of());
+        return invokeGenerateContent(buildRequestPayload(systemInstruction, userContext, List.of()));
     }
 
-    private Optional<GeminiTurnResponse> invokeGenerateContent(
-            String systemInstruction,
-            String userContext,
-            List<ToolDeclaration> toolDeclarations) {
+    private Optional<GeminiTurnResponse> invokeGenerateContent(ObjectNode payload) {
         try {
-            ObjectNode payload = buildRequestPayload(systemInstruction, userContext, toolDeclarations);
             String jsonBody = objectMapper.writeValueAsString(payload);
-            URI uri = URI.create(GEMINI_BASE_URL + model + ":generateContent?key=" + apiKey);
+            URI uri = URI.create(GEMINI_BASE_URL + model + ":generateContent");
             HttpRequest request = HttpRequest.newBuilder(uri)
                     .timeout(Duration.ofSeconds(18))
                     .header("Content-Type", "application/json")
+                    .header("x-goog-api-key", apiKey)
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
@@ -100,7 +107,8 @@ public class GeminiClient {
             }
             return parseResponse(response.body());
         } catch (IOException | RuntimeException exception) {
-            log.warn("Gemini API call failed ({}); falling back to deterministic planner", exception.getMessage());
+            log.warn("Gemini API call failed ({}); falling back to deterministic planner",
+                    exception.getClass().getSimpleName());
             return Optional.empty();
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
@@ -112,14 +120,39 @@ public class GeminiClient {
             String systemInstruction,
             String userContext,
             List<ToolDeclaration> toolDeclarations) {
+        return buildMultiTurnPayload(
+                systemInstruction,
+                List.of(ConversationMessage.userText(userContext)),
+                toolDeclarations);
+    }
+
+    private ObjectNode buildMultiTurnPayload(
+            String systemInstruction,
+            List<ConversationMessage> conversationHistory,
+            List<ToolDeclaration> toolDeclarations) {
         ObjectNode root = objectMapper.createObjectNode();
         ObjectNode sysNode = root.putObject("systemInstruction");
         sysNode.putArray("parts").addObject().put("text", systemInstruction);
 
         ArrayNode contents = root.putArray("contents");
-        ObjectNode userTurn = contents.addObject();
-        userTurn.put("role", "user");
-        userTurn.putArray("parts").addObject().put("text", userContext);
+        for (ConversationMessage message : conversationHistory) {
+            ObjectNode turn = contents.addObject();
+            turn.put("role", message.role());
+            ArrayNode parts = turn.putArray("parts");
+            if (message.text() != null) {
+                parts.addObject().put("text", message.text());
+            } else if (message.functionCallName() != null) {
+                ObjectNode call = parts.addObject().putObject("functionCall");
+                call.put("name", message.functionCallName());
+                call.set("args", objectMapper.valueToTree(
+                        message.functionCallArgs() == null ? Map.of() : message.functionCallArgs()));
+            } else if (message.functionResponseName() != null) {
+                ObjectNode resp = parts.addObject().putObject("functionResponse");
+                resp.put("name", message.functionResponseName());
+                resp.set("response", objectMapper.valueToTree(
+                        message.functionResponseData() == null ? Map.of() : message.functionResponseData()));
+            }
+        }
 
         if (toolDeclarations != null && !toolDeclarations.isEmpty()) {
             ArrayNode tools = root.putArray("tools");
@@ -172,6 +205,27 @@ public class GeminiClient {
             String description,
             Map<String, String> parameterDescriptions
     ) {
+    }
+
+    public record ConversationMessage(
+            String role,
+            String text,
+            String functionCallName,
+            Map<String, Object> functionCallArgs,
+            String functionResponseName,
+            Map<String, Object> functionResponseData
+    ) {
+        public static ConversationMessage userText(String text) {
+            return new ConversationMessage("user", text, null, null, null, null);
+        }
+
+        public static ConversationMessage modelFunctionCall(String name, Map<String, Object> args) {
+            return new ConversationMessage("model", null, name, args, null, null);
+        }
+
+        public static ConversationMessage userFunctionResponse(String name, Map<String, Object> responseData) {
+            return new ConversationMessage("user", null, null, null, name, responseData);
+        }
     }
 
     public record TokenUsage(

@@ -1,0 +1,105 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --surface: #111111;
+  --surface-2: #1e1e1e;
+  --text: #ffffff;
+  --text-2: #999999;
+  /* Fails AA at small sizes: decorative or 18px+ only. */
+  --text-3: #666666;
+  --accent: #0099ff;
+  --accent-ink: #000000;
+  --ok: #00bb88;
+  --warn: #f5a524;
+  --danger: #ff5c5c;
+  --line: rgba(118, 118, 118, 0.32);
+  --line-strong: #767676;
+  --glass: rgba(0, 153, 255, 0.22);
+  --primary: #dedede;
+  /* Navbar CTA text only. Fails contrast on black, so never a link colour. */
+  --cta-ink: #0000ee;
+
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --t-ui: 0.3s ease-in-out;
+
+  --space-1: 5px;
+  --space-2: 10px;
+  --space-3: 15px;
+  --space-4: 20px;
+  --space-5: 30px;
+  --space-6: 40px;
+  --space-7: 60px;
+  --space-8: 80px;
+  --space-9: 120px;
+
+  --r-control: 8px;
+  --r-hero: 10px;
+  --r-chip: 6px;
+  --r-pill: 100px;
+  --r-float: 15px;
+
+  --gutter: clamp(20px, 5.7vw, 82px);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-glass: var(--glass);
+  --color-primary: var(--primary);
+  --color-cta-ink: var(--cta-ink);
+
+  --spacing-s1: var(--space-1);
+  --spacing-s2: var(--space-2);
+  --spacing-s3: var(--space-3);
+  --spacing-s4: var(--space-4);
+  --spacing-s5: var(--space-5);
+  --spacing-s6: var(--space-6);
+  --spacing-s7: var(--space-7);
+  --spacing-s8: var(--space-8);
+  --spacing-s9: var(--space-9);
+  --spacing-gutter: var(--gutter);
+
+  --radius-control: var(--r-control);
+  --radius-hero: var(--r-hero);
+  --radius-chip: var(--r-chip);
+  --radius-pill: var(--r-pill);
+  --radius-float: var(--r-float);
+
+  --shadow-float: 0 4px 8px rgba(0, 0, 0, 0.25);
+
+  --font-display: var(--font-jakarta), "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --text-display: clamp(36px, 4.4vw, 56px);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.04em;
+  --text-headline: clamp(30px, 3.4vw, 44px);
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.04em;
+  --text-title: 22px;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.02em;
+  --text-lead: 18px;
+  --text-lead--line-height: 1.5;
+  --text-base: 16px;
+  --text-base--line-height: 1.5;
+  --text-ui: 14px;
+  --text-ui--line-height: 1.5;
+  --text-meta: 13px;
+  --text-meta--line-height: 1.45;
+  --text-micro: 12px;
+  --text-micro--line-height: 1.4;
+}

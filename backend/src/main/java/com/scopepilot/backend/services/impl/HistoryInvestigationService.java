@@ -496,16 +496,16 @@ public class HistoryInvestigationService {
 
     private String matchCatalogDescription(List<String> requestedImpactItems, String messageText) {
         String lower = messageText.toLowerCase(Locale.ROOT);
-        if (lower.contains("admin dashboard")) {
+        if (lower.contains("admin dashboard") || lower.contains("dashboard admin")) {
             return "Simple admin dashboard module";
         }
-        if (lower.contains("packaging mockup")) {
+        if (lower.contains("packaging mockup") || lower.contains("mockup kemasan")) {
             return "Additional packaging mockup";
         }
-        if (lower.contains("vertical cutdown") || lower.contains("reels")) {
+        if (lower.contains("vertical cutdown") || lower.contains("potongan vertikal") || lower.contains("reels")) {
             return "Extra 30s vertical cutdown";
         }
-        if (lower.contains("landing page section") || lower.contains("section")) {
+        if (lower.contains("section") || lower.contains("galeri") || lower.contains("gallery")) {
             return "Add 1 landing page section";
         }
         if (requestedImpactItems != null && !requestedImpactItems.isEmpty()) {

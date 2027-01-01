@@ -265,6 +265,14 @@
       "get" : {
         "tags" : [ "project-controller" ],
         "operationId" : "listProjects",
+        "parameters" : [ {
+          "name" : "X-Workspace-Key",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -284,6 +292,14 @@
       "post" : {
         "tags" : [ "project-controller" ],
         "operationId" : "createProject",
+        "parameters" : [ {
+          "name" : "X-Workspace-Key",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -839,6 +855,14 @@
       "post" : {
         "tags" : [ "demo-controller" ],
         "operationId" : "seed",
+        "parameters" : [ {
+          "name" : "X-Workspace-Key",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -857,6 +881,14 @@
       "post" : {
         "tags" : [ "demo-controller" ],
         "operationId" : "reset",
+        "parameters" : [ {
+          "name" : "X-Workspace-Key",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -1264,6 +1296,13 @@
             "type" : "integer",
             "format" : "int64"
           }
+        }, {
+          "name" : "X-Workspace-Key",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -1288,6 +1327,13 @@
           "schema" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }, {
+          "name" : "X-Workspace-Key",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
           }
         } ],
         "responses" : {

@@ -116,7 +116,7 @@ class StateIntegrityTest {
         PaymentMilestoneRepository milestoneRepo = mock(PaymentMilestoneRepository.class);
         MessageRepository messageRepo = mock(MessageRepository.class);
 
-        when(projectRepo.findByDemoTrue()).thenReturn(List.of(oldDemo));
+        when(projectRepo.findByOwnerKeyAndDemoTrue("default")).thenReturn(List.of(oldDemo));
         AtomicLong ids = new AtomicLong(20);
         when(projectRepo.save(any(Project.class))).thenAnswer(inv -> {
             Project p = inv.getArgument(0);

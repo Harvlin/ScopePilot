@@ -130,6 +130,7 @@ class OpenApiContractExportTest {
         assertThat(root.path("paths").has("/api/v1/projects/{projectId}/hidden-bill")).isTrue();
         assertThat(root.path("paths").has("/api/v1/runs/{runId}/export")).isTrue();
         assertThat(root.path("paths").has("/api/v1/actions/{actionId}/execute")).isTrue();
+        assertThat(rawJson).contains("X-Workspace-Key");
 
         Path outputPath = Path.of("..", "docs", "openapi.json").normalize().toAbsolutePath();
         Files.createDirectories(outputPath.getParent());

@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,7 +19,13 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "projects")
+@Table(
+        name = "projects",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_projects_owner_demo_key",
+                columnNames = {"owner_key", "demo_key"}
+        )
+)
 @Getter
 @Setter
 @Builder
@@ -29,6 +36,10 @@ public class Project {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "owner_key", nullable = false, length = 128)
+    @Builder.Default
+    private String ownerKey = "default";
 
     @Column(nullable = false)
     private String name;
@@ -46,6 +57,6 @@ public class Project {
     @Column(name = "is_demo", nullable = false)
     private boolean demo;
 
-    @Column(name = "demo_key", unique = true)
+    @Column(name = "demo_key")
     private String demoKey;
 }

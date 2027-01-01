@@ -124,20 +124,21 @@ public class ProjectIngestionServiceImpl implements ProjectIngestionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProjectResponse> listProjects() {
-        return projectMapper.toResponses(projectRepository.findAllByOrderByIdAsc());
+    public List<ProjectResponse> listProjects(String ownerKey) {
+        return projectMapper.toResponses(projectRepository.findByOwnerKeyOrderByIdAsc(ownerKey));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ProjectResponse getProject(Long projectId) {
-        return projectMapper.toResponse(requireProject(projectId));
+    public ProjectResponse getProject(Long projectId, String ownerKey) {
+        return projectMapper.toResponse(requireProjectInWorkspace(projectId, ownerKey));
     }
 
     @Override
     @Transactional
-    public ProjectResponse createProject(ProjectCreateRequest request) {
+    public ProjectResponse createProject(ProjectCreateRequest request, String ownerKey) {
         Project project = projectRepository.save(Project.builder()
+                .ownerKey(ownerKey)
                 .name(request.name().trim())
                 .clientName(request.clientName().trim())
                 .hourlyRate(request.hourlyRate())
@@ -416,8 +417,8 @@ public class ProjectIngestionServiceImpl implements ProjectIngestionService {
 
     @Override
     @Transactional
-    public void deleteProject(Long projectId) {
-        Project project = requireProject(projectId);
+    public void deleteProject(Long projectId, String ownerKey) {
+        Project project = requireProjectInWorkspace(projectId, ownerKey);
         if (projectCascadeDeleter != null) {
             projectCascadeDeleter.deleteProjectAndChildren(project);
         } else {
@@ -427,6 +428,11 @@ public class ProjectIngestionServiceImpl implements ProjectIngestionService {
 
     private Project requireProject(Long projectId) {
         return projectRepository.findById(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
+    }
+
+    private Project requireProjectInWorkspace(Long projectId, String ownerKey) {
+        return projectRepository.findByIdAndOwnerKey(projectId, ownerKey)
                 .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
     }
 

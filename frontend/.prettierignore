@@ -1,0 +1,9 @@
+.next
+node_modules
+pnpm-lock.yaml
+lib/api/schema.d.ts
+public/mockServiceWorker.js
+next-env.d.ts
+fixtures/*.json
+test-results
+playwright-report
